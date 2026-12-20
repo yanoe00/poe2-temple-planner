@@ -11,6 +11,10 @@ Plan your Vaal Temple (Atziri's Temple) in Path of Exile 2 from a screenshot.
 
 The page is in Italian and English. Everything runs in your browser and no image is uploaded.
 
+## Bronzeworks farm
+
+Choose **Copy a layout**, then **Use the Bronzeworks farm**. Cards that belong to the layout go to their tile and the others become decoys. Wrong tiles are marked red. Don't kill the Architect or Atziri while you build it.
+
 ## How it handles destabilisation
 
 The planner simulates the collapse that follows each run and puts spare rooms where they protect the route. It assumes that only loose tiles can be removed, that each of them is equally likely to go, and that about 12% of the temple falls after a normal run or 36% after the Architect. The percentages are estimates based on community findings, not official numbers.
