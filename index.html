@@ -53,7 +53,7 @@ footer{padding:14px 20px;color:var(--dim);font-size:13px}
  <div class="row">
   <button id="vCur" aria-pressed="true"></button><button id="vTgt" aria-pressed="false"></button>
   <span style="flex:1"></span>
-  <button id="bg" aria-pressed="true"></button><button id="share"></button><button id="clear"></button>
+  <button id="risk" aria-pressed="false"></button><button id="bg" aria-pressed="true"></button><button id="share"></button><button id="clear"></button>
  </div>
  <svg id="board" viewBox="-285 -840 1265 1085" role="img"></svg>
  <p class="dim" id="tip"></p>
@@ -112,6 +112,7 @@ const T={it:{
  none:n=>`Nessun Path in mano si aggancia alla strada. Ne mancano ${n}.`,
  hold:"Non toccare ancora la chiave: se la colleghi senza raggiungere Atziri, sparisce quando esci.",
  card:n=>`tessera ${n} dall'alto`,opens:d=>d.length===4?"aperta su tutti i lati":"aperta "+d.map(i=>["in alto a destra","in basso a destra","in basso a sinistra","in alto a sinistra"][i]).join(" e "),
+ keep:n=>`Dopo il crollo la strada costruita resta intera ${n>95?"più di 95":"circa "+n} volte su 100 (stima).`,risk:"Mostra rischio crollo",decoy:"esca, protegge la strada",
  onroute:"sulla strada",onroom:"di lato",upg:r=>`potenzia o è potenziata da ${r}`,conv:r=>`attenzione, diventa ${r}`,spare:"Tessere da non usare",
  tNo:"Carica o disegna il layout obiettivo nella scheda in alto.",tDone:"Il tuo tempio corrisponde già al layout.",tLeft:n=>`Dopo queste mosse mancano ${n} caselle.`,tNeed:"Ti servono ancora",tConf:n=>`${n} caselle sono occupate da altro. Sono segnate in rosso: aspetta che crollino.`,tNone:"Nessuna tessera in mano serve adesso.",
  copied:"Link copiato.",nocopy:"Copia questo link:",foot:"Strumento non ufficiale, non affiliato a Grinding Gear Games. Le immagini restano nel tuo browser.",openings:"Clicca i lati aperti del Path"
@@ -131,6 +132,7 @@ const T={it:{
  none:n=>`No Path in hand fits the route. ${n} still needed.`,
  hold:"Don't touch the key yet: if you connect it without reaching Atziri, it disappears when you leave.",
  card:n=>`card ${n} from the top`,opens:d=>d.length===4?"open on all sides":"open "+d.map(i=>["top right","bottom right","bottom left","top left"][i]).join(" and "),
+ keep:n=>`After the collapse the route you built stays whole ${n>95?"more than 95":"about "+n} times in 100 (estimate).`,risk:"Show collapse risk",decoy:"decoy, protects the route",
  onroute:"on the route",onroom:"to the side",upg:r=>`upgrades or is upgraded by ${r}`,conv:r=>`careful, becomes ${r}`,spare:"Cards to leave out",
  tNo:"Load or draw the target layout in the tab above.",tDone:"Your temple already matches the layout.",tLeft:n=>`${n} tile${n===1?"":"s"} left after these moves.`,tNeed:"You still need",tConf:n=>`${n} tiles hold something else. They are marked red: wait for them to collapse.`,tNone:"No card in hand helps right now.",
  copied:"Link copied.",nocopy:"Copy this link:",foot:"Unofficial tool, not affiliated with Grinding Gear Games. Images stay in your browser.",openings:"Click the open sides of the Path"
@@ -231,9 +233,24 @@ L.progress=(B,ts,hand)=>{const key=ts.find(t=>t.r==="royal"),start=L.cost(B,L.re
  go(B,hand.filter(c=>c.t==="path"),[]);best.left??=start;return best};
 L.turns=m=>m.length<3?0:m.slice(2).reduce((s,x,i)=>{const[a,b]=[m[i].k,m[i+1].k].map(P),c=P(x.k);return s+(c[0]-b[0]!==b[0]-a[0]||c[1]-b[1]!==b[1]-a[1])},0);
 L.route=(B,ts)=>{const all=[true,true,true,true],out=[];let last=null;for(let g=0;g<40;g++){const R=L.reach(B),c=L.cost(B,R,ts);if(!c||c>=99)break;let o=null;for(const k of L.front(B,R)){const N=L.put(B,k,{t:"path",o:all});if(L.cost(N,L.reach(N),ts)<c){const s=last&&P(k)[0]-P(last)[0]===1&&P(k)[1]===P(last)[1]?0:1;if(!o||s<o.s)o={k,s,N}}}if(!o)break;out.push(o.k);last=o.k;B=o.N}return out};
-L.side=(B,hand,avoid,ban)=>{const out=[],left=[];for(const c of hand){if(c.t==="path"||c.t==="unknown"){left.push(c);continue}const R=L.reach(B);let o=null;for(const k of L.front(B,R,true)){if(avoid.has(k)||!L.fits(B,R,k,c)||nb(k).some(([n])=>ban.has(n)))continue;
+/* Collapse model. Sources agree that only loose tiles go: removing one never strands another.
+   Share of the temple removed: about 12% on a normal run, about 36% after the Architect or Atziri.
+   Assumption: every loose tile is equally likely to be picked. */
+L.graph=B=>{const R=[...L.reach(B)],ix=new Map(R.map((k,i)=>[k,i])),adj=R.map(()=>[]);
+ R.forEach((k,i)=>{const me=B[k];for(const[m,d]of nb(k)){const j=ix.get(m);if(j===undefined||j<=i)continue;const o=B[m];let ok;
+   if(k===ENT)ok=d===0;else if(me.t==="path"&&o.t==="path")ok=me.o[d]||o.o[(d+2)%4];else if(me.t==="path"||o.t==="path")ok=true;else ok=me.t==="architect"||o.t==="architect"||pair(me.t,o.t);
+   if(ok){adj[i].push(j);adj[j].push(i)}}});return{R,adj}};
+L.loose=(adj,gone,fix)=>{const n=adj.length,num=new Int16Array(n),low=new Int16Array(n),cut=new Uint8Array(n);let t=0;const go=(u,p)=>{num[u]=low[u]=++t;for(const v of adj[u]){if(gone[v]||v===p)continue;if(num[v]){if(num[v]<low[u])low[u]=num[v]}else{go(v,u);if(low[v]<low[u])low[u]=low[v];if(low[v]>=num[u])cut[u]=1}}};go(0,-1);
+ const o=[];for(let i=1;i<n;i++)if(!gone[i]&&num[i]&&!cut[i]&&!fix[i])o.push(i);return o};
+L.collapse=(B,share,runs=250)=>{const{R,adj}=L.graph(B),n=R.length,fix=R.map(k=>k===ENT||B[k].t==="architect"),cnt=Math.max(1,Math.round((n-1)*share)),lost=new Float64Array(n),sets=[];let z=12345;
+ const rnd=()=>(z=(z*1103515245+12345)&0x7fffffff)/0x80000000;for(let q=0;q<runs;q++){const g=new Uint8Array(n);for(let c=0;c<cnt;c++){const l=L.loose(adj,g,fix);if(!l.length)break;const i=l[Math.floor(rnd()*l.length)];g[i]=1;lost[i]+=1/runs}sets.push(g)}
+ return{R,risk:Object.fromEntries(R.map((k,i)=>[k,lost[i]])),sets,cnt}};
+// tiles that carry the route: shortest way from the entrance to the tile the route continues from
+L.spine=(B,next)=>{const{R,adj}=L.graph(B),goal=new Set(next?nb(next).map(x=>x[0]).filter(k=>L.isPath(B,k)):[]),pr=new Int16Array(R.length).fill(-1),q=[0];pr[0]=0;for(let h=0;h<q.length;h++){const u=q[h];if(goal.has(R[u])){const o=[];for(let i=u;i;i=pr[i])o.push(R[i]);return o}for(const v of adj[u])if(pr[v]<0){pr[v]=u;q.push(v)}}return[]};
+L.hold=(B,sp,share,runs)=>{const c=L.collapse(B,share,runs),ix=sp.map(k=>c.R.indexOf(k));let keep=0,loss=0;for(const g of c.sets){let l=0;for(const i of ix)l+=g[i];/* nothing is ever stranded, so the route holds if its tip does */loss+=g[ix[0]]+.3*l;if(!g[ix[0]])keep++}return{keep:keep/c.sets.length,loss:loss/c.sets.length,risk:c.risk}};
+L.side=(B,hand,avoid,ban,guard)=>{const out=[],left=[];for(const c of hand){if(c.t==="path"||c.t==="unknown"){left.push(c);continue}const R=L.reach(B);let o=null;for(const k of L.front(B,R,true)){if(avoid.has(k)||!L.fits(B,R,k,c)||nb(k).some(([n])=>ban.has(n)))continue;
    let s=0,w=[],cv=null;for(const[n]of nb(k)){const q=B[n];if(!q||!ROOMS[q.t])continue;if(L.links(B,n,c.t)){const v=CONVERT[c.t+">"+q.t]||CONVERT[q.t+">"+c.t];if(v){s-=1;cv=v}else{s+=5;w.push(q.t)}}}
-   const[a,b]=P(k);s-=(a+Math.abs(b))*.1;if(nb(k).some(([n])=>avoid.has(n)))s-=1;if(!o||s>o.s)o={k,c,s,w,cv}}
+   if(guard&&guard.sp.length)s=s*.15-10*L.hold(L.put(B,k,c),guard.sp,guard.share,60).loss;const[a,b]=P(k);s-=(a+Math.abs(b))*(guard?.002:.1);if(!guard&&nb(k).some(([n])=>avoid.has(n)))s-=1;if(!o||s>o.s)o={k,c,s,w,cv}}
   if(o){out.push(o);B=L.put(B,o.k,c)}else left.push(c)}return{out,left,B}};
 L.plan=(B,goal,hand,target)=>{B={...B};if(goal==="target")return L.copy(B,hand,target);
  const at=id=>Object.keys(B).find(k=>B[k].t===id);let ts;if(goal==="architect"){const k=at("architect");if(!k)return{err:"noArch"};ts=[{r:"architect",k}]}else{const k=at("royal");if(!k)return{err:"noKey"};ts=[{r:"royal",k},ATZ]}
@@ -241,7 +258,8 @@ L.plan=(B,goal,hand,target)=>{B={...B};if(goal==="target")return L.copy(B,hand,t
  const f=hand.length?L.finish(B,ts,hand):null;if(c>=99&&!f)return{err:"blocked"};
  const pr=f?{m:f,left:0}:L.progress(B,ts,hand);let A=B;const rest=[...hand];for(const x of pr.m){A=L.put(A,x.k,x.c);rest.splice(rest.indexOf(x.c),1)}
  const route=f?[]:L.route(A,ts),ban=new Set(f?[]:CELLS.filter(k=>B[k]&&RESTRICTED.has(B[k].t)));
- return{moves:pr.m,left:pr.left,fin:!!f,route,side:L.side(A,rest,new Set(route),ban),hold:goal==="atziri"&&!f&&!L.done(A,L.reach(A),ts[0])}};
+ const share=f?.36:.12,sp=route.length?L.spine(A,route[0]):[],side=L.side(A,rest,new Set(route),ban,sp.length?{sp,share}:null),h=sp.length?L.hold(side.B,sp,share,600):null;
+ return{moves:pr.m,left:pr.left,fin:!!f,route,side,sp,keep:h&&h.keep,risk:h?h.risk:L.collapse(side.B,share,600).risk,hold:goal==="atziri"&&!f&&!L.done(A,L.reach(A),ts[0])}};
 L.match=(t,c)=>t.t===c.t||(c.t==="garrison"&&(t.t==="legion"||t.t==="transcendent"));
 L.copy=(B,hand,G)=>{const want=CELLS.filter(k=>G[k]&&!FIXED.has(G[k].t));if(!want.length)return{err:"tNo"};const miss=()=>want.filter(k=>!B[k]),conf=want.filter(k=>B[k]&&!L.match(G[k],B[k]));
  if(!miss().length&&!conf.length)return{copy:true,all:true,moves:[],route:[]};const dist={};const q=[ENT];dist[ENT]=0;while(q.length){const k=q.shift();for(const[n]of nb(k))if(G[n]&&dist[n]===undefined){dist[n]=dist[k]+1;q.push(n)}}
@@ -253,7 +271,7 @@ const S={lang:"it",view:"cur",goal:"architect",cur:{B:{}},tgt:{B:{}},hand:[],sho
 try{const s=JSON.parse(localStorage.tp_state||"null");if(s){S.lang=s.lang;S.goal=s.goal;S.cur.B=s.c;S.tgt.B=s.t;S.hand=s.h}}catch(e){}
 const save=()=>{try{localStorage.tp_state=JSON.stringify({lang:S.lang,goal:S.goal,c:S.cur.B,t:S.tgt.B,h:S.hand})}catch(e){}};
 const t=k=>T[S.lang][k],name=id=>id==="path"?t("path"):ROOMS[id][0];
-let status=null,calStep=0,calPts=[];
+let planKey="",planNow=null,planHand=null,status=null,calStep=0,calPts=[];
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 const dia=(x,y,f=1)=>`${x-UX*f},${y} ${x},${y-UY*f} ${x+UX*f},${y} ${x},${y+UY*f}`;
 function armsShape(x,y,o,f){let s=`<rect x="-15" y="-15" width="30" height="30"/>`;const r=[[15,-15,21,30],[-15,15,30,21],[-36,-15,21,30],[-15,-36,30,21]];
@@ -273,6 +291,7 @@ function draw(plan){const M=S[S.view],bg=S.showBg&&M.img;let h="";
   if(cf.has(k))g+=`<polygon points="${dia(x,y,.88)}" fill="none" stroke="#e0705c" stroke-width="4"/>`;
   if(rt.has(k))g+=`<polygon points="${dia(x,y,.78)}" fill="#58c9a322" stroke="#58c9a3" stroke-width="2.5" stroke-dasharray="7 6"/>`;
   if(mv.has(k))g+=`<polygon points="${dia(x,y,.86)}" fill="#1f4a3e" stroke="#58c9a3" stroke-width="4"/>${mc.get(k).t==="path"?`<g fill="#8a7440">${armsShape(x,y,mc.get(k).o,.84)}</g>`:""}<text x="${x}" y="${y+12}" stroke="#0c1f19" stroke-width="5" paint-order="stroke" text-anchor="middle" fill="#fff" font-size="34" font-weight="700">${mv.get(k)}</text>`;
+  if(S.risk&&S.view==="cur"&&plan&&plan.risk&&plan.risk[k]!==undefined&&(M.B[k]||mv.has(k))){const q=Math.round(plan.risk[k]*100),cl=q>=20?"#e0705c":q>=5?"#d3ad5c":"#58c9a3";g+=`<rect x="${x-27}" y="${y+17}" width="54" height="26" rx="4" fill="#0d0f11" stroke="${cl}" stroke-width="2"/><text x="${x}" y="${y+37}" text-anchor="middle" fill="${cl}" font-size="20" font-weight="700">${q}%</text>`}
   h+=`<g class="cell" data-k="${k}" style="cursor:pointer"><polygon points="${dia(x,y,.96)}" fill="transparent"/><title>${c?esc(name(c.t)):esc(t("empty"))}</title>${g}</g>`}
  const cards=bg&&S.view==="cur"&&S.hand.some(c=>c.y!==undefined);
  if(cards)for(const[k,n]of mv){const c=mc.get(k);if(c.y===undefined)continue;h+=`<polygon points="${dia(-555,c.y,1.06)}" fill="none" stroke="#58c9a3" stroke-width="4"/><circle cx="-505" cy="${c.y-44}" r="24" fill="#1f4a3e" stroke="#58c9a3" stroke-width="4"/><text x="-505" y="${c.y-34}" text-anchor="middle" fill="#fff" font-size="30" font-weight="700">${n}</text>`}
@@ -286,17 +305,17 @@ function planHtml(p){const li=(m,why)=>{const x=T[S.lang],i=S.hand.indexOf(m.c),
  if(p.copy){if(p.all)return`<p>${esc(t("tDone"))}</p>`;h+=p.moves.length?`<ol>${p.moves.map(m=>li(m)).join("")}</ol>`:`<p>${esc(t("tNone"))}</p>`;h+=`<p style="margin-top:10px">${esc(T[S.lang].tLeft(p.route.length))}</p>`;
   if(p.conf.length)h+=`<p class="warn">${esc(T[S.lang].tConf(p.conf.length))}</p>`;const n=Object.entries(p.need);if(n.length)h+=`<p class="dim">${esc(t("tNeed"))}: ${n.map(([r,c])=>`${c}× ${esc(name(r))}`).join(", ")}</p>`;return h}
  const L1=T[S.lang];h+=`<p>${esc(p.ok?L1.already:p.fin?L1.done:!S.hand.length?L1.nohand(p.left):p.moves.length?L1.part(p.moves.length,p.left):L1.none(p.left))}</p>`;if(p.hold&&S.hand.length)h+=`<p class="warn">${esc(L1.hold)}</p>`;
- const sd=p.side.out;if(p.moves.length+sd.length)h+=`<ol>${p.moves.map(m=>li(m,L1.onroute)).join("")}${sd.map(m=>li(m,m.w.length?L1.upg([...new Set(m.w)].map(name).join(", ")):m.cv?L1.conv(name(m.cv)):L1.onroom)).join("")}</ol>`;
+ const sd=p.side.out;if(p.keep!=null)h+=`<p>${esc(L1.keep(Math.round(p.keep*100)))}</p>`;if(p.moves.length+sd.length)h+=`<ol>${p.moves.map(m=>li(m,L1.onroute)).join("")}${sd.map(m=>li(m,m.w.length?L1.upg([...new Set(m.w)].map(name).join(", ")):m.cv?L1.conv(name(m.cv)):p.keep!=null?L1.decoy:L1.onroom)).join("")}</ol>`;
  if(p.side.left.length)h+=`<p class="dim" style="margin-top:10px">${esc(L1.spare)}: ${p.side.left.map(c=>esc(name(c.t))).join(", ")}</p>`;return h}
 function render(){document.documentElement.lang=S.lang;const set=(i,k)=>$(i).textContent=t(k);
- set("lang","lang");set("vCur","cur");set("vTgt","tgt");set("bg","bg");set("share","share");set("clear","clear");set("tip","tip");set("drop","drop");set("cal","cal");set("h2","h2");set("h3","h3");set("h4","h4");set("addc","add");set("foot","foot");set("dx","close");
+ set("lang","lang");set("vCur","cur");set("vTgt","tgt");set("bg","bg");set("risk","risk");$("risk").setAttribute("aria-pressed",!!S.risk);$("risk").classList.toggle("hide",S.view!=="cur"||S.goal==="target");set("share","share");set("clear","clear");set("tip","tip");set("drop","drop");set("cal","cal");set("h2","h2");set("h3","h3");set("h4","h4");set("addc","add");set("foot","foot");set("dx","close");
  $("h1").textContent=t(S.view==="cur"?"h1":"h1t");$("vCur").setAttribute("aria-pressed",S.view==="cur");$("vTgt").setAttribute("aria-pressed",S.view==="tgt");
  const M=S[S.view];$("bg").classList.toggle("hide",!M.img);$("bg").setAttribute("aria-pressed",S.showBg);$("cal").classList.toggle("hide",!M.img||calStep>0);
  $("goals").innerHTML=[["architect","gA"],["atziri","gZ"],["target","gT"]].map(([g,k])=>`<button data-g="${g}" aria-pressed="${S.goal===g}">${esc(t(k)[0])}<span>${esc(t(k)[1])}</span></button>`).join("");
  $("hand").innerHTML=S.hand.map((c,i)=>`<li>${c.t==="path"?`<svg class="arms" viewBox="-70 -60 140 120"><title>${esc(t("openings"))}</title>${[[35,-30],[35,30],[-35,30],[-35,-30]].map(([x,y],d)=>`<polygon data-i="${i}" data-d="${d}" points="${dia(x,y,.47)}" fill="${c.o[d]?"#d3ad5c":"#22272b"}"/>`).join("")}</svg>`:""}<select data-i="${i}" aria-label="${esc(t("h3"))} ${i+1}">${["path",...CARD_ROOMS].map(r=>`<option value="${r}"${c.t===r?" selected":""}>${esc(name(r))}</option>`).join("")}</select><button class="x" data-x="${i}" aria-label="${esc(t("close"))}">×</button></li>`).join("");
  $("addc").classList.toggle("hide",S.hand.length>=6);
  const s=$("status");s.textContent=status?status.s:"";s.className=status&&status.bad?"bad":"dim";
- const p=L.plan(S.cur.B,S.goal,S.hand,S.tgt.B);$("out").innerHTML=planHtml(p);draw(p);save();return p}
+ const pk=JSON.stringify([S.cur.B,S.goal,S.hand,S.goal==="target"&&S.tgt.B]);if(pk!==planKey||planHand!==S.hand){planNow=L.plan(S.cur.B,S.goal,S.hand,S.tgt.B);planKey=pk;planHand=S.hand}const p=planNow;$("out").innerHTML=planHtml(p);draw(p);save();return p}
 async function load(file){const M=S[S.view];status={s:t("reading")};render();let img;try{img=await createImageBitmap(file)}catch(e){status={s:t("badimg"),bad:1};return render()}
  const c=V.canvas(img.width,img.height);c.getContext("2d").drawImage(img,0,0);if(M.url)URL.revokeObjectURL(M.url);M.url=URL.createObjectURL(file);M.img=c;M.cal={x:0,y:0,s:1};M.B={};await new Promise(r=>setTimeout(r,30));
  const k=await V.calibrate(c);if(!k){status={s:t("fail"),bad:1};M.cal={x:c.width*.2,y:c.height*.75,s:c.width/1300};return render()}apply(M,k)}
@@ -310,6 +329,7 @@ function learn(M,k,id){if(!M.img)return;const g=V.enc(V.icon(M.img,M.cal,...pos(
  for(const q of CELLS)if(M.B[q]&&M.B[q].t==="unknown"){const r=V.cell(M.img,M.cal,q);if(r)M.B[q]=r}}
 $("lang").onclick=()=>{S.lang=S.lang==="it"?"en":"it";status=null;render()};
 $("vCur").onclick=()=>{S.view="cur";calStep=0;status=null;render()};$("vTgt").onclick=()=>{S.view="tgt";calStep=0;status=null;render()};
+$("risk").onclick=()=>{S.risk=!S.risk;render()};
 $("bg").onclick=()=>{S.showBg=!S.showBg;render()};
 $("clear").onclick=()=>{const M=S[S.view];M.B={};M.img=null;if(S.view==="cur")S.hand=[];status=null;calStep=0;render()};
 $("goals").onclick=e=>{const b=e.target.closest("button");if(b){S.goal=b.dataset.g;render()}};
