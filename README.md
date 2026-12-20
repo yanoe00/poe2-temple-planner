@@ -13,7 +13,11 @@ The page is in Italian and English. Everything runs in your browser and no image
 
 ## Bronzeworks farm
 
-Choose **Copy a layout**, then **Use the Bronzeworks farm**. Cards that belong to the layout go to their tile and the others become decoys. Wrong tiles are marked red. Don't kill the Architect or Atziri while you build it.
+Choose **Copy a layout**, then **Use the Bronzeworks farm**. Cards that belong to the layout go to their tile and the others become decoys. If you already have a road, the farm is adapted to it. Wrong tiles are marked red. Don't kill the Architect or Atziri while you build it.
+
+## Medallions
+
+Add your medallions by hand in the side panel. The planner says which to use now, on which room, and which to keep. Medallions aren't read from the screenshot.
 
 ## How it handles destabilisation
 
