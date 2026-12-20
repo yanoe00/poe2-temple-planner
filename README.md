@@ -24,7 +24,7 @@ The panel also shows long-term goals and which medallions to keep. Don't kill th
 
 ## Medallions
 
-Add your medallions by hand in the side panel. The planner says which to use now, on which room, and which to keep. Medallions aren't read from the screenshot.
+Medallions are read from a full-screen screenshot of the Temple Console. If one isn't recognised, choose it in the side panel. The planner says which to use now, on which room, and which to keep.
 
 ## How it handles destabilisation
 
