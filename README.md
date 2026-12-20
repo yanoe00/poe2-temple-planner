@@ -13,8 +13,7 @@ The page is in Italian and English. Everything runs in your browser and no image
 
 ## Known limits
 
-- Rooms whose icon the tool hasn't seen show a **?**. Click the tile and choose the room. The tool remembers that icon in your browser.
-- Tier III and IV have to be set by hand.
+- If a room is misread or shows a **?**, click the tile and choose the right one. The tool remembers that icon in your browser.
 - On downscaled screenshots, check the open sides of the Path cards in your hand.
 
 ## Development
