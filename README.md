@@ -11,9 +11,16 @@ Plan your Vaal Temple (Atziri's Temple) in Path of Exile 2 from a screenshot.
 
 The page is in Italian and English. Everything runs in your browser and no image is uploaded.
 
-## Bronzeworks farm
+## Bronzeworks farm guide
 
-Choose **Copy a layout**, then **Use the Bronzeworks farm**. Cards that belong to the layout go to their tile and the others become decoys. If you already have a road, the farm is adapted to it. Wrong tiles are marked red. Don't kill the Architect or Atziri while you build it.
+Choose **Build the Bronzeworks farm** and follow one instruction at a time:
+
+1. Paste a screenshot of the Temple Console with your six cards and confirm what the tool read.
+2. Place each card where the map shows. If the game refuses a move, press **The game won't let me** and you get another one.
+3. Use medallions only when told to.
+4. Enter, clear the rooms listed, leave, update your medallions and close the temple. Then repeat.
+
+The panel also shows long-term goals and which medallions to keep. Don't kill the Architect or Atziri while you build. Progress is saved in your browser.
 
 ## Medallions
 

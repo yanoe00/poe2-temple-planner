@@ -13,7 +13,7 @@ h1{font:600 20px/1.2 Georgia,"Times New Roman",serif;margin:0;flex:1}
 h2{font-size:15px;font-weight:600;margin:0 0 10px}
 main{display:grid;grid-template-columns:minmax(0,1fr) 400px;min-height:calc(100vh - 60px)}
 #stage{padding:16px 20px;min-width:0}
-#side{border-left:1px solid var(--line);background:var(--pan)}
+#side{border-left:1px solid var(--line);background:var(--pan);display:flex;flex-direction:column}#side.farm #plan{order:-1}#side.farm #plan h2#h4{display:none}
 #side section{padding:18px 20px;border-bottom:1px solid var(--line)}
 button,select{font:inherit;color:var(--ink);background:#262b30;border:1px solid var(--line);border-radius:5px;padding:7px 12px;cursor:pointer}
 button:hover{border-color:#59636b}
@@ -35,6 +35,8 @@ svg#board{width:100%;height:auto;max-height:calc(100vh - 150px);display:block;ma
 .x{padding:7px 10px}
 #plan ol{margin:0;padding-left:26px}#plan li{margin:7px 0}#plan li::marker{color:var(--gold);font-weight:700}
 .mv{display:flex;gap:10px;align-items:center}.mv small{display:block;color:var(--dim);font-size:13.5px;line-height:1.35}.shape{width:50px;height:44px;flex:none}
+.step{border:1px solid var(--jade);border-radius:8px;padding:16px;background:#1a2925}.step .sh{font-size:19px;font-weight:600;line-height:1.3;margin:0 0 10px}.step ul{margin:0!important;padding-left:20px}
+.goalsl{list-style:none;margin:0!important;padding:0!important}.goalsl li{display:flex;justify-content:space-between;gap:12px;color:var(--dim)}.goalsl .now{color:var(--ink);font-weight:600}.goalsl .dn{color:var(--jade)}.keepl li{margin:3px 0!important}
 #plan p{margin:0 0 10px}#plan ul{margin:10px 0 0;padding-left:20px}
 .warn{color:var(--gold)}
 .hide{display:none!important}
@@ -113,6 +115,21 @@ const T={it:{
  none:n=>`Nessun Path in mano si aggancia alla strada. Ne mancano ${n}.`,
  hold:"Non toccare ancora la chiave: se la colleghi senza raggiungere Atziri, sparisce quando esci.",
  card:n=>`tessera ${n} dall'alto`,opens:d=>d.length===4?"aperta su tutti i lati":"aperta "+d.map(i=>["in alto a destra","in basso a destra","in basso a sinistra","in alto a sinistra"][i]).join(" e "),
+
+ gF:["Costruire il farm di Bronzeworks","Ti guido passo per passo, run dopo run"],
+ g1:"Prima fila, in basso",g2:"Seconda fila, secondo Path",g3:"Terza fila, primo Path",g4:"Dynamo",g5:"Bronzeworks e Workshop extra",g6:"Bronzeworks di tier III",
+ cDir:["in alto a destra","in basso a destra","in basso a sinistra","in alto a sinistra"],cUndo:"Annulla",
+ cStart:"Prendi 6 cristalli e leggi le tessere",cStartL:["Raccogli almeno 6 cristalli nelle mappe. Con più cristalli fai più run di fila.","Apri la Temple Console e fatti dare le 6 tessere. Non piazzare niente.","Togli il mouse dalla griglia, fai uno screenshot con griglia intera e tessere, poi incollalo qui con Ctrl+V."],
+ cAgain:"Leggi le tessere nuove",cAgainL:["Le tessere sono cambiate: fai un altro screenshot e incollalo qui con Ctrl+V."],cPaste:"Scegli un file",cSkip:"Ho già piazzato tutto",
+ cCheck:"Ho letto bene?",cLost:t=>`Crollate dall'ultima run: ${t}.`,cNoLost:"Dall'ultima run non è crollato niente.",cZero:"Non vedo tessere. Se devi ancora piazzarle, attiva la console e incolla un altro screenshot. Se le hai già piazzate tutte, conferma.",cRead:n=>n===1?"1 tessera:":`${n} tessere:`,cNot6:"Di solito sono 6. Se ne manca una, aggiungila qui sotto.",cLow:t=>`Controlla sulla mappa, non sono sicuro di: ${t}.`,cMedIs:"Medaglioni: ",cMedNo:"Medaglioni: nessuno. Se ne hai, aggiungili qui sotto.",cYes:"Sì, è giusto",cFix:"Se c'è un errore, clicca la casella sulla mappa o correggi le tessere qui sotto, poi conferma.",
+ cName:"Dimmi cos'è questa stanza",cNameT:"È cerchiata sulla mappa. Da adesso la riconoscerò.",cNameB:"Scegli la stanza",cNameC:"Una tessera non è chiara",cNameCT:n=>`Scegli qui sotto cos'è la tessera ${n} dall'alto.`,
+ cRoll:"Usa Puhuarte prima di piazzare",cRollT:"Nessuna tessera va nel layout. Puhuarte te ne dà di nuove.",cNoHave:"Non ce l'ho",
+ cPlace:n=>`Piazza: ${n}`,cCard:n=>`È la tessera ${n} dall'alto.`,cFromMed:"Viene dal medaglione Uromoti.",cWhere:"Mettila nella casella 1 sulla mappa",cNear:(d,n)=>`(${d} di ${n}).`,cWhyLay:"Fa parte del farm.",cWhyDec:"È un'esca: crolla al posto delle stanze buone.",cWhyQ:"Servono più esche per il prossimo crollo.",
+ cDone:"Fatto",cDeny:"Il gioco non me lo permette",cUp:"Usa Quipolatl su questo Bronzeworks",cUpT:"È cerchiato sulla mappa. Passa a tier III e inizia a dare loot.",cLock:n=>`Usa Juatalotli su: ${n}`,cLockT:"È cerchiata sulla mappa. Non crollerà, e con lei le stanze che la collegano alla strada.",
+ cEnter:"Entra nel tempio",cLeft:t=>`Non hanno posto, lasciale: ${t}.`,cIn:"Entra dal portale.",cLoot:n=>`Pulisci ${n===1?"il Bronzeworks":"i "+n+" Bronzeworks"} di tier III e usa la forgia.`,cMedRooms:t=>`Pulisci anche queste, possono dare medaglioni: ${t}.`,cMedOpt:t=>`Pulisci queste, possono dare medaglioni: ${t}. Il resto saltalo.`,cNoFight:"Non c'è niente da prendere: esci subito.",cDev:t=>`Non usare il macchinario in: ${t}. La stanza sparirebbe.`,cNoBoss:"Non uccidere l'Architetto e non uccidere Atziri.",cDec:(d,q)=>`Hai ${d} esche. Al prossimo crollo ${q===1?"sparirà circa 1 casella":`spariranno circa ${q} caselle`}.`,cOut:"Sono uscito",
+ cMeds:"Aggiorna i medaglioni",cMedsT:"Metti qui sotto, in Medaglioni, quelli che hai adesso. Se lo spazio è pieno, segui la lista Cosa tenere.",cDrop:t=>`Puoi lasciare andare: ${t}.`,cMedOk:"Lista aggiornata",cAny:"altre stanze, come esche",
+ cClose:"Chiudi il tempio",cCloseT:"Alla Temple Console scegli Close Temple.",cClosed:"Chiuso, prossima run",
+ cLong:"Obiettivi",cProg:(a,b,n)=>`${a} stanze giuste su ${b}. Run ${n}.`,cMaint:"Farm completo. Da qui ogni run serve a incassare e a rimpiazzare quello che crolla.",cKeep:"Medaglioni da tenere, in ordine",cLeave:"Da ignorare: Zantipi, Hayoxi, Estazunti.",
  medH:"Medaglioni",medAdd:"Aggiungi medaglione",medHelp:"Aggiungili a mano: il tool non li legge dallo screenshot.",use:"Usa",hold2:"Tieni",fromMed:"dal medaglione",via:n=>`La strada passa anche da ${n}: svuotala nella stessa run, poi sparisce.`,farmT:"posto giusto per il farm",
  medN:{uromoti:"stanza in più",juatalotli:"protegge una stanza",quipolatl:"alza di un tier",puhuarte:"cambia le tessere",estazunti:"stanza speciale in più",hayoxi:"cambia stanza speciale",zantipi:"modificatore casuale"},
  mLater:"aspetta di avere un obiettivo chiaro",mFarm:"serve per il farm",mNoNeed:"adesso non cambia niente",mNoSlot:"non c'è ancora il posto giusto",mDone:"completa la strada in questa run",mLay:"va nel layout",mZan:"aggiunge solo un modificatore casuale",mEst:"dopo aver ucciso l'Architetto, per piazzare una stanza speciale in più",mHay:"dopo aver ucciso l'Architetto, se le stanze speciali non ti piacciono",mArch:"serve solo quando uccidi l'Architetto",mRoll:"prima di piazzare: nessuna tessera ti fa avanzare",mGood:"le tessere che hai vanno bene",mOne:"basta usarne uno",mTier:"aspetta un Bronzeworks di tier II da portare a III",mUp:"porta questo Bronzeworks a tier III",mBoss:"in questa run uccidi il boss, non sprecarlo",mSafe:"adesso rischi poco",mLock:"prima di entrare: protegge anche le caselle dietro",
@@ -137,6 +154,21 @@ const T={it:{
  none:n=>`No Path in hand fits the route. ${n} still needed.`,
  hold:"Don't touch the key yet: if you connect it without reaching Atziri, it disappears when you leave.",
  card:n=>`card ${n} from the top`,opens:d=>d.length===4?"open on all sides":"open "+d.map(i=>["top right","bottom right","bottom left","top left"][i]).join(" and "),
+
+ gF:["Build the Bronzeworks farm","I guide you step by step, run after run"],
+ g1:"First row, at the bottom",g2:"Second row, second Path",g3:"Third row, first Path",g4:"Dynamo",g5:"Extra Bronzeworks and Workshop",g6:"Tier III Bronzeworks",
+ cDir:["top right","bottom right","bottom left","top left"],cUndo:"Undo",
+ cStart:"Get 6 crystals and read the cards",cStartL:["Collect at least 6 crystals in maps. More crystals mean more runs in a row.","Open the Temple Console and take the 6 cards. Don't place anything.","Move the mouse off the grid, take a screenshot with the whole grid and the cards, then paste it here with Ctrl+V."],
+ cAgain:"Read the new cards",cAgainL:["The cards changed: take another screenshot and paste it here with Ctrl+V."],cPaste:"Choose a file",cSkip:"I already placed everything",
+ cCheck:"Did I read it right?",cLost:t=>`Collapsed since the last run: ${t}.`,cNoLost:"Nothing collapsed since the last run.",cZero:"I see no cards. If you still have to place them, activate the console and paste another screenshot. If you already placed them all, confirm.",cRead:n=>n===1?"1 card:":`${n} cards:`,cNot6:"There are usually 6. If one is missing, add it below.",cLow:t=>`Check these on the map, I'm not sure: ${t}.`,cMedIs:"Medallions: ",cMedNo:"Medallions: none. If you have any, add them below.",cYes:"Yes, it's right",cFix:"If something is wrong, click the tile on the map or fix the cards below, then confirm.",
+ cName:"Tell me what this room is",cNameT:"It's outlined on the map. I'll recognise it from now on.",cNameB:"Choose the room",cNameC:"One card isn't clear",cNameCT:n=>`Choose below what card ${n} from the top is.`,
+ cRoll:"Use Puhuarte before placing",cRollT:"No card fits the layout. Puhuarte gives you new ones.",cNoHave:"I don't have it",
+ cPlace:n=>`Place: ${n}`,cCard:n=>`It's card ${n} from the top.`,cFromMed:"It comes from the Uromoti medallion.",cWhere:"Put it on tile 1 on the map",cNear:(d,n)=>`(${d} of ${n}).`,cWhyLay:"It's part of the farm.",cWhyDec:"It's a decoy: it collapses instead of the good rooms.",cWhyQ:"You need more decoys for the next collapse.",
+ cDone:"Done",cDeny:"The game won't let me",cUp:"Use Quipolatl on this Bronzeworks",cUpT:"It's outlined on the map. It becomes tier III and starts giving loot.",cLock:n=>`Use Juatalotli on: ${n}`,cLockT:"It's outlined on the map. It won't collapse, nor will the rooms that link it to the road.",
+ cEnter:"Enter the temple",cLeft:t=>`These have no place, leave them: ${t}.`,cIn:"Go in through the portal.",cLoot:n=>`Clear the ${n} tier III Bronzeworks and use the forge.`,cMedRooms:t=>`Clear these too, they can drop medallions: ${t}.`,cMedOpt:t=>`Clear these, they can drop medallions: ${t}. Skip the rest.`,cNoFight:"There is nothing to collect: leave right away.",cDev:t=>`Don't use the device in: ${t}. The room would disappear.`,cNoBoss:"Don't kill the Architect and don't kill Atziri.",cDec:(d,q)=>`You have ${d} decoys. The next collapse removes about ${q} tile${q===1?"":"s"}.`,cOut:"I'm out",
+ cMeds:"Update your medallions",cMedsT:"Under Medallions below, enter the ones you have now. If your storage is full, follow the keep list.",cDrop:t=>`You can let go of: ${t}.`,cMedOk:"List updated",cAny:"other rooms, as decoys",
+ cClose:"Close the temple",cCloseT:"At the Temple Console choose Close Temple.",cClosed:"Closed, next run",
+ cLong:"Goals",cProg:(a,b,n)=>`${a} of ${b} rooms right. Run ${n}.`,cMaint:"The farm is complete. From here each run collects loot and replaces what collapses.",cKeep:"Medallions to keep, in order",cLeave:"Ignore: Zantipi, Hayoxi, Estazunti.",
  medH:"Medallions",medAdd:"Add medallion",medHelp:"Add them by hand: the tool doesn't read them from the screenshot.",use:"Use",hold2:"Keep",fromMed:"from the medallion",via:n=>`The route also passes ${n}: loot it in the same run, then it disappears.`,farmT:"right tile for the farm",
  medN:{uromoti:"extra room",juatalotli:"protects a room",quipolatl:"raises a tier",puhuarte:"rerolls cards",estazunti:"extra special room",hayoxi:"rerolls a special room",zantipi:"random modifier"},
  mLater:"wait until you have a clear goal",mFarm:"needed for the farm",mNoNeed:"it changes nothing now",mNoSlot:"the right tile isn't available yet",mDone:"completes the route this run",mLay:"goes in the layout",mZan:"only adds a random modifier",mEst:"after killing the Architect, to place one more special room",mHay:"after killing the Architect, if you dislike the special rooms",mArch:"only useful when you kill the Architect",mRoll:"before placing: no card moves you forward",mGood:"the cards you have are fine",mOne:"one is enough",mTier:"wait for a tier II Bronzeworks to raise to III",mUp:"raises this Bronzeworks to tier III",mBoss:"you kill the boss this run, don't waste it",mSafe:"little is at risk now",mLock:"before entering: it also protects the tiles behind",
@@ -313,11 +345,63 @@ L.full=(B,goal,hand,G,meds)=>{let cards=[...hand],p=L.plan(B,goal,cards,G);const
    const R=L.reach(A),b0=val(L.collapse(A,.12,500).risk);let o=null;for(const k of R){if(k===ENT||!A[k]||A[k].t==="path"||FIXED.has(A[k].t)||used.has(k))continue;const v=b0-val(L.collapse(A,.12,250,k).risk);if(!o||v>o.v)o={k,v}}
    if(!o||o.v<(boss?.1:.25))return no("mSafe");used.add(o.k);return adv[i]={use:true,why:"mLock",k:o.k}}});
  return{p,adv}};
+/* ---------- farm coach: decides the single next action ---------- */
+// Spymasters leave on their own and do not count towards the collapse, so they never shield anything.
+L.DROPS=new Set(["commander","smithy","spymaster","legion","surgeon","alchemy","thaumaturge","golem","sacrifice"]);
+L.DEV={alchemy:3,sacrifice:3,corruption:3};
+L.SHARE=.2; // plan for a worse collapse than the usual 12%: simulated games finish sooner
+L.quota=B=>Math.max(1,Math.round((L.reach(B).size-1)*.12));
+L.core=G=>CELLS.filter(k=>G[k]&&G[k].t!=="path");
+L.apply=(B,k,c)=>{const N=L.put(B,k,c);if(c.t==="path")return N;for(const[n]of nb(k)){const q=N[n];if(!q||q.t==="path")continue;
+  const cv=CONVERT[c.t+">"+q.t];if(cv)N[n]={t:cv,tier:2};const cv2=CONVERT[q.t+">"+c.t];if(cv2)N[k]={t:cv2,tier:2}}
+ for(const s of[k,...nb(k).map(x=>x[0])]){const q=N[s];if(q&&q.t==="smithy"&&(s===k||c.t==="golem")&&nb(s).some(([m])=>N[m]&&N[m].t==="golem"))N[s]={...q,tier:Math.min(3,(s===k?1:q.tier||1)+1)}}return N};
+// tiles of the layout that are right and connected
+L.good=(B,G)=>{const R=L.reach(B);return L.core(G).filter(k=>B[k]&&L.match(G[k],B[k])&&R.has(k))};
+L.value=(B,G,n,lock)=>{const c=L.collapse(B,L.SHARE,n,lock),g=L.good(B,G);let v=0;for(const k of g)v+=L.worth(G[k].t)*(1-(c.risk[k]||0));for(const k of L.core(G))if(B[k]&&!L.match(G[k],B[k]))v+=(c.risk[k]||0)*1.5;
+ for(const k of["1,0","2,0"])v-=(c.risk[k]||0)*3;return{v,risk:c.risk,cnt:c.cnt}};
+L.decoys=(B,G)=>[...L.reach(B)].filter(k=>k!==ENT&&B[k]&&!FIXED.has(B[k].t)&&B[k].t!=="spymaster"&&!(G[k]&&G[k].t!=="path"&&L.match(G[k],B[k]))&&k!=="1,0"&&k!=="2,0");
+L.key=(k,c)=>k+":"+L.sig(c);
+// best use of the cards that belong to the layout: try every order, keep the boards worth most after a collapse
+L.layout=(B,cards,G,no)=>{const ends=new Map(),seen=new Set();let nodes=0;const want=k=>G[k]&&!B[k];
+ const go=(C,h,m,w)=>{const sg=m.map(x=>L.key(x.k,x.c)).sort().join();if(seen.has(sg)||nodes++>3000)return;seen.add(sg);let any=false;const R=L.reach(C);
+  for(const i of L.uniq(h)){const c=h[i];if(c.t==="unknown")continue;for(const k of L.front(C,R,c.t!=="path")){if(!want(k)||C[k]||no.has(L.key(k,c))||!L.match(G[k],c)||!L.fits(C,R,k,c))continue;any=true;
+    go(L.apply(C,k,c),h.filter((_,j)=>j!==i),[...m,{k,c}],w+L.worth(G[k].t)-(c.med!==undefined?.4:0))}}
+  if(!any||!m.length)ends.set(sg,{B:C,h,m,w})};go(B,cards,[],0);
+ return[...ends.values()].sort((a,b)=>b.w-a.w||b.m.length-a.m.length).slice(0,5)};
+L.spot=(B,c,G,no)=>{const R=L.reach(B),ban=new Set(CELLS.filter(k=>B[k]&&FIXED.has(B[k].t)));let o=null;for(const k of L.front(B,R,c.t!=="path")){if(G[k]||no.has(L.key(k,c))||!L.fits(B,R,k,c)||nb(k).some(([n])=>ban.has(n)))continue;
+   // never convert or double-link a layout room by accident
+   if(nb(k).some(([n])=>B[n]&&(CONVERT[c.t+">"+B[n].t]||CONVERT[B[n].t+">"+c.t])))continue;
+   let s=L.value(L.put(B,k,c),G,40).v;s+=nb(k).filter(([n])=>inG(...P(n))&&!B[n]&&!G[n]).length*(c.t==="path"?.3:-.03);if(nb(k).some(([n])=>G[n]&&G[n].t!=="path"&&!B[n]))s-=.15;if(!o||s>o.s+1e-9)o={k,c,s}}return o};
+L.coach=(B,hand,meds,noList)=>{const no=new Set(noList||[]),G=L.farm(B),out={G,steps:[]};
+ const urom=meds.map((m,i)=>m.m==="uromoti"?{t:m.r,med:i}:null).filter(Boolean),idx=m=>meds.findIndex(x=>x.m===m);
+ const unk=CELLS.find(k=>B[k]&&B[k].t==="unknown");if(unk)return{...out,next:{a:"name",k:unk}};if(hand.some(c=>c.t==="unknown"))return{...out,next:{a:"namecard",c:hand.find(c=>c.t==="unknown")}};
+ const layCards=[...hand,...urom.filter(c=>Object.values(G).some(g=>L.match(g,c)))];let best=null;
+ for(const e of L.layout(B,layCards,G,no)){const s=L.value(e.B,G,250).v+e.m.filter(x=>x.c.med!==undefined).length*-.3+e.m.length*.05;if(!best||s>best.s)best={...e,s}}
+ const prog=best&&best.m.some(x=>G[x.k].t!=="path");
+ if(hand.length&&!prog&&idx("puhuarte")>=0&&L.good(B,G).length<L.core(G).length)return{...out,next:{a:"reroll",med:idx("puhuarte")}};
+ if(best&&best.m.length)return{...out,next:{a:"place",...best.m[0],why:"lay"},more:best.m.length-1};
+ // everything else shields the layout; the most useful decoy first
+ let d=null;const pf=hand.filter(c=>c.t==="path"),tryIn=h=>{for(const i of L.uniq(h)){const o=L.spot(B,h[i],G,no);if(o&&(!d||o.s-(o.c.t==="spymaster"?9:0)>d.s-(d.c.t==="spymaster"?9:0)))d=o}};tryIn(pf);if(!d)tryIn(hand.filter(c=>c.t!=="path"));if(d)return{...out,next:{a:"place",k:d.k,c:d.c,why:"dec"}};
+ const v0=L.value(B,G,400),dec=L.decoys(B,G).length;
+ for(const c of urom)if(dec<L.quota(B)*2&&!CORE.has(c.t)&&!Object.values(G).some(g=>L.match(g,c))){const o=L.spot(B,c,G,no);if(o)return{...out,next:{a:"place",k:o.k,c,why:"quota"}}}
+ const q=idx("quipolatl");if(q>=0){const k=L.good(B,G).find(k=>B[k].t==="smithy"&&B[k].tier===2&&!B[k].med&&!no.has(k+":quipolatl"));if(k)return{...out,next:{a:"up",k,med:q}}}
+ const j=idx("juatalotli");if(j>=0&&!CELLS.some(k=>B[k]&&B[k].lock)){let o=null;for(const k of L.reach(B)){if(k===ENT||B[k].t==="path"||FIXED.has(B[k].t)||B[k].t==="spymaster"||B[k].med||no.has(k+":juatalotli"))continue;const v=L.value(B,G,250,k).v-v0.v;if(!o||v>o.v)o={k,v}}if(o&&o.v>.35)return{...out,next:{a:"lock",k:o.k,med:j}}}
+ return{...out,next:{a:"enter"},left:hand,quota:L.quota(B),dec,risk:v0.risk}};
+// what to keep: rarest missing layout rooms first
+L.keep=(B,G,meds)=>{const miss={};for(const k of L.core(G))if(!B[k]||!L.match(G[k],B[k]))miss[G[k].t]=(miss[G[k].t]||0)+1;const has=r=>meds.filter(m=>m.m==="uromoti"&&m.r===r).length,w=[];
+ const low=L.core(G).some(k=>G[k].t==="smithy"&&!(B[k]&&B[k].tier>=3));
+ if((miss.generator||0)>has("generator"))w.push({m:"uromoti",r:"generator",n:1});if((miss.golem||0)>has("golem"))w.push({m:"uromoti",r:"golem",n:miss.golem-has("golem")});if((miss.smithy||0)>has("smithy"))w.push({m:"uromoti",r:"smithy",n:miss.smithy-has("smithy")});
+ w.push({m:"juatalotli"});if(low)w.push({m:"quipolatl"});w.push({m:"puhuarte"},{m:"uromoti",r:"*"});return w};
+L.rankMed=(m,B,G)=>{if(["zantipi","hayoxi","estazunti"].includes(m.m))return 0;const need=m.m==="uromoti"&&L.core(G).some(k=>(!B[k]||!L.match(G[k],B[k]))&&G[k].t===m.r);
+ return m.m==="uromoti"?(need?({generator:10,golem:9,smithy:8}[m.r]||4):2):{juatalotli:7,quipolatl:L.core(G).some(k=>G[k].t==="smithy"&&!(B[k]&&B[k].tier>=3))?6:1,puhuarte:5}[m.m]};
+// long-term goals, in order
+L.goals=(B,G)=>{const ok=k=>G[k]&&B[k]&&L.match(G[k],B[k]),row=(id,ks)=>{ks=ks.filter(k=>G[k]);return{id,ks,n:ks.filter(ok).length,of:ks.length}};const gen=L.core(G).find(k=>G[k].t==="generator"),sm=L.core(G).filter(k=>G[k].t==="smithy");
+ return[row("g1",["1,1","1,2","1,3","1,4","2,4"]),row("g2",["2,-1","2,-2","2,-3","3,-3"]),row("g3",["1,-1","1,-2","1,-3","1,-4","2,-4"]),row("g4",gen?[gen]:[]),...(G["3,2"]&&G["3,2"].t!=="path"?[row("g5",["3,1","3,2"])]:[]),{id:"g6",ks:sm,n:sm.filter(k=>ok(k)&&B[k].tier>=3).length,of:sm.length}]};
 /* ---------- state + ui ---------- */
 const $=i=>document.getElementById(i);
-const S={lang:"it",view:"cur",goal:"architect",cur:{B:{}},tgt:{B:{}},hand:[],meds:[],showBg:true};
-try{const s=JSON.parse(localStorage.tp_state||"null");if(s){S.lang=s.lang;S.goal=s.goal;S.cur.B=s.c;S.tgt.B=s.t;S.hand=s.h;S.meds=s.m||[]}}catch(e){}
-const save=()=>{try{localStorage.tp_state=JSON.stringify({lang:S.lang,goal:S.goal,c:S.cur.B,t:S.tgt.B,h:S.hand,m:S.meds})}catch(e){}};
+const S={lang:"it",view:"cur",goal:"farm",farm:{ph:"start",run:1,no:[],hist:[]},cur:{B:{}},tgt:{B:{}},hand:[],meds:[],showBg:true};
+try{const s=JSON.parse(localStorage.tp_state||"null");if(s){S.lang=s.lang;S.goal=s.goal;S.cur.B=s.c;S.tgt.B=s.t;S.hand=s.h;S.meds=s.m||[];if(s.f)S.farm=s.f;else S.goal="farm"}}catch(e){}
+const save=()=>{try{localStorage.tp_state=JSON.stringify({lang:S.lang,goal:S.goal,c:S.cur.B,t:S.tgt.B,h:S.hand,m:S.meds,f:{...S.farm,hist:[]}})}catch(e){}};
 const t=k=>T[S.lang][k],name=id=>id==="path"?t("path"):ROOMS[id][0];
 let planKey="",planNow=null,planHand=null,status=null,calStep=0,calPts=[];
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
@@ -333,20 +417,61 @@ function draw(plan){const M=S[S.view],bg=S.showBg&&M.img;let h="";
  const sp=(x,y,txt,c)=>bg?"":`<polygon points="${dia(x,y,.84)}" fill="#22272b" stroke="${c}" stroke-width="3"/><text x="${x}" y="${y+7}" text-anchor="middle" fill="${c}" font-size="20" font-weight="700">${txt}</text>`;
  h+=sp(0,0,"IN","#58c9a3")+sp(...pos(10,0),"ATZ","#e0c27a");
  for(const k of CELLS){const[x,y]=pos(...P(k)),c=M.B[k];let g="";
-  if(!bg){g+=`<polygon points="${dia(x,y,.96)}" fill="#171b1e" stroke="#2b3237" stroke-width="1.5"/>`;
+  const fresh=bg&&c&&S.view==="cur"&&M.seen&&!M.seen.includes(k);if(!bg||fresh){g+=`<polygon points="${dia(x,y,.96)}" fill="#171b1e" stroke="#2b3237" stroke-width="1.5"/>`;
    if(c&&c.t==="path")g+=`<g fill="#6b5a3b">${armsShape(x,y,c.o,1)}</g>`;else if(c){const[n,code,col]=ROOMS[c.t];g+=`<polygon points="${dia(x,y,.8)}" fill="#262b2f" stroke="${col}" stroke-width="3"/><text x="${x}" y="${y+6}" text-anchor="middle" fill="${col}" font-size="19" font-weight="700">${code}</text>`+(c.tier>1?`<text x="${x}" y="${y+26}" text-anchor="middle" fill="#e6e4dd" font-size="14">${["","","II","III","IV"][c.tier]}</text>`:"")}}
   else if(c&&c.t==="unknown")g+=`<polygon points="${dia(x,y,.8)}" fill="none" stroke="#e0705c" stroke-width="3"/><text x="${x+22}" y="${y-12}" fill="#e0705c" font-size="24" font-weight="700">?</text>`;
   if(cf.has(k))g+=`<polygon points="${dia(x,y,.88)}" fill="none" stroke="#e0705c" stroke-width="4"/>`;
-  if(rt.has(k))g+=`<polygon points="${dia(x,y,.78)}" fill="#58c9a322" stroke="#58c9a3" stroke-width="2.5" stroke-dasharray="7 6"/>`+(S.goal==="target"&&S.tgt.B[k]?(S.tgt.B[k].t==="path"?`<g fill="#58c9a355">${armsShape(x,y,S.tgt.B[k].o,.7)}</g>`:`<text x="${x}" y="${y+6}" text-anchor="middle" fill="#8fe0c4" font-size="19" font-weight="700">${ROOMS[S.tgt.B[k].t][1]}</text>`):"");
+  if(rt.has(k))g+=`<polygon points="${dia(x,y,.78)}" fill="#58c9a322" stroke="#58c9a3" stroke-width="2.5" stroke-dasharray="7 6"/>`+((g=>g?(g.t==="path"?`<g fill="#58c9a355">${armsShape(x,y,g.o,.7)}</g>`:`<text x="${x}" y="${y+6}" text-anchor="middle" fill="#8fe0c4" font-size="19" font-weight="700">${ROOMS[g.t][1]}</text>`):"")(S.goal==="target"?S.tgt.B[k]:S.goal==="farm"&&plan.G?plan.G[k]:null));
   if(mv.has(k))g+=`<polygon points="${dia(x,y,.86)}" fill="#1f4a3e" stroke="#58c9a3" stroke-width="4"/>${mc.get(k).t==="path"?`<g fill="#8a7440">${armsShape(x,y,mc.get(k).o,.84)}</g>`:""}<text x="${x}" y="${y+12}" stroke="#0c1f19" stroke-width="5" paint-order="stroke" text-anchor="middle" fill="#fff" font-size="34" font-weight="700">${mv.get(k)}</text>`;
   if(S.risk&&S.view==="cur"&&plan&&plan.risk&&plan.risk[k]!==undefined&&(M.B[k]||mv.has(k))){const q=Math.round(plan.risk[k]*100),cl=q>=20?"#e0705c":q>=5?"#d3ad5c":"#58c9a3";g+=`<rect x="${x-27}" y="${y+17}" width="54" height="26" rx="4" fill="#0d0f11" stroke="${cl}" stroke-width="2"/><text x="${x}" y="${y+37}" text-anchor="middle" fill="${cl}" font-size="20" font-weight="700">${q}%</text>`}
   h+=`<g class="cell" data-k="${k}" style="cursor:pointer"><polygon points="${dia(x,y,.96)}" fill="transparent"/><title>${c?esc(name(c.t)):esc(t("empty"))}</title>${g}</g>`}
  if(S.view==="cur"&&plan&&plan.adv)plan.adv.forEach((a,i)=>{if(a.use&&a.k&&S.meds[i].m!=="uromoti"){const[x,y]=pos(...P(a.k));h+=`<circle cx="${x+34}" cy="${y-22}" r="19" fill="#4a3a12" stroke="#d3ad5c" stroke-width="3" pointer-events="none"/><text x="${x+34}" y="${y-15}" text-anchor="middle" fill="#fff" font-size="18" font-weight="700" pointer-events="none">M${i+1}</text>`}});
+ if(S.view==="cur"&&plan&&plan.mark){const[x,y]=pos(...P(plan.mark));h+=`<polygon points="${dia(x,y,.96)}" fill="none" stroke="#fff" stroke-width="7" pointer-events="none"/><polygon points="${dia(x,y,.96)}" fill="none" stroke="#d3ad5c" stroke-width="4" pointer-events="none"/>`}
  const cards=bg&&S.view==="cur"&&S.hand.some(c=>c.y!==undefined);
  if(cards)for(const[k,n]of mv){const c=mc.get(k);if(c.y===undefined)continue;h+=`<polygon points="${dia(-555,c.y,1.06)}" fill="none" stroke="#58c9a3" stroke-width="4"/><circle cx="-505" cy="${c.y-44}" r="24" fill="#1f4a3e" stroke="#58c9a3" stroke-width="4"/><text x="-505" y="${c.y-34}" text-anchor="middle" fill="#fff" font-size="30" font-weight="700">${n}</text>`}
  if(calStep){h=`<image href="${M.url}" width="${M.img.width}" height="${M.img.height}"/>`+calPts.map(p=>`<circle cx="${p[0]}" cy="${p[1]}" r="10" fill="none" stroke="#58c9a3" stroke-width="3"/>`).join("");$("board").setAttribute("viewBox",`0 0 ${M.img.width} ${M.img.height}`)}
  else $("board").setAttribute("viewBox",cards?"-645 -840 1625 1085":"-285 -840 1265 1085");
  $("board").innerHTML=h}
+const FS=()=>S.farm;
+function coachPlan(){const B=S.cur.B,f=FS(),G=L.farm(B),miss=L.core(G).filter(k=>!B[k]),conf=L.core(G).filter(k=>B[k]&&!L.match(G[k],B[k]));const p={G,moves:[],side:{out:[],left:[]},route:miss,conf,goals:L.goals(B,G),keep:L.keep(B,G,S.meds),risk:Object.keys(B).length?L.collapse(B,.12,400).risk:{}};
+ if(f.ph==="act"){const c=L.coach(B,S.hand,S.meds,f.no);p.c=c;const n=c.next;if(n.a==="place")p.moves=[{k:n.k,c:n.c}];else if(n.k)p.mark=n.k}return p}
+function coachHtml(p){const x=T[S.lang],f=FS(),B=S.cur.B,G=p.G,e=esc,btn=(id,txt,main)=>`<button data-c="${id}"${main?' class="main"':""}>${e(txt)}</button>`,box=(h,body,b)=>`<div class="step"><p class="sh">${e(h)}</p>${body}<div class="row" style="margin-top:14px">${b}${f.hist.length?btn("undo",x.cUndo):""}</div></div>`,ul=a=>`<ul>${a.map(t=>`<li>${t}</li>`).join("")}</ul>`,mn=m=>m.m==="uromoti"?`Uromoti: ${m.r==="*"?x.cAny:name(m.r)}${m.n>1?` (×${m.n})`:""}`:`${MEDS[m.m]}: ${x.medN[m.m]}`;
+ let h="";
+ if(f.ph==="start"){h=box(f.again?x.cAgain:x.cStart,ul((f.again?x.cAgainL:x.cStartL).map(e)),btn("paste",x.cPaste,1)+(Object.keys(B).length&&!f.again?btn("skip",x.cSkip):""))}
+ else if(f.ph==="check"){const cnt={};S.hand.forEach(c=>cnt[c.t]=(cnt[c.t]||0)+1);const low=CELLS.filter(k=>B[k]&&B[k].v&&B[k].v<.82).map(k=>name(B[k].t));
+  h=box(x.cCheck,(f.lost?`<p>${e(f.lost.length?x.cLost(f.lost.map(name).join(", ")):x.cNoLost)}</p>`:"")+`<p>${!S.hand.length?e(x.cZero):e(x.cRead(S.hand.length))+" "}${Object.entries(cnt).map(([k,n])=>`${n}× ${e(name(k))}`).join(", ")}${S.hand.length?".":""}</p>`+(S.hand.length&&S.hand.length!==6?`<p class="warn">${e(x.cNot6)}</p>`:"")+(low.length?`<p class="warn">${e(x.cLow(low.join(", ")))}</p>`:"")+`<p>${e(S.meds.length?x.cMedIs+S.meds.map(mn).join(", "):x.cMedNo)}</p>`,btn("ok",x.cYes,1))+`<p class="dim">${e(x.cFix)}</p>`}
+ else if(f.ph==="act"){const n=p.c.next,i=n.c?S.hand.indexOf(n.c):-1,yn=btn("done",x.cDone,1)+btn("deny",x.cDeny);
+  if(n.a==="name")h=box(x.cName,`<p>${e(x.cNameT)}</p>`,btn("name",x.cNameB,1));
+  else if(n.a==="namecard")h=box(x.cNameC,`<p>${e(x.cNameCT(S.hand.findIndex(c=>c.t==="unknown")+1))}</p>`,"");
+  else if(n.a==="reroll")h=box(x.cRoll,`<p>${e(x.cRollT)}</p>`,btn("done",x.cDone,1)+btn("deny",x.cNoHave));
+  else if(n.a==="place"){const R=L.reach(B),q=nb(n.k).filter(([m])=>R.has(m)&&m!==ENT&&(L.isPath(B,m)?n.c.t!=="path"||n.c.o[nb(n.k).find(z=>z[0]===m)[1]]:n.c.t!=="path"&&L.links(B,m,n.c.t))).sort((a,b)=>(B[a[0]].t==="path")-(B[b[0]].t==="path"))[0],dir=q?x.cDir[(q[1]+2)%4]:"";
+   h=box(x.cPlace(name(n.c.t)),`<div class="mv">${n.c.t==="path"?shape(n.c.o):""}<span>${e(i>=0?x.cCard(i+1):x.cFromMed)}${n.c.t==="path"?"<br>"+e(x.opens([0,1,2,3].filter(j=>n.c.o[j]))):""}</span></div><p style="margin-top:10px">${e(x.cWhere)}${q?" "+e(x.cNear(dir,name(B[q[0]].t))):""}</p><p class="dim">${e(n.why==="lay"?x.cWhyLay:n.why==="quota"?x.cWhyQ:x.cWhyDec)}</p>`,yn)}
+  else if(n.a==="up")h=box(x.cUp,`<p>${e(x.cUpT)}</p>`,yn);
+  else if(n.a==="lock")h=box(x.cLock(name(B[n.k].t)),`<p>${e(x.cLockT)}</p>`,yn);
+  else{const left=p.c.left||[];const R=L.reach(B),t3=[...R].filter(k=>B[k]&&B[k].t==="smithy"&&B[k].tier>=3).length,dr=[...R].filter(k=>B[k]&&L.DROPS.has(B[k].t)),dn={};dr.forEach(k=>dn[B[k].t]=(dn[B[k].t]||0)+1);const dv=[...new Set([...R].filter(k=>B[k]&&L.DEV[B[k].t]&&B[k].tier>=L.DEV[B[k].t]).map(k=>name(B[k].t)))];
+   const it=[];if(left.length)it.push(e(x.cLeft(left.map(c=>name(c.t)).join(", "))));it.push(e(x.cIn));if(t3)it.push(e(x.cLoot(t3)));if(dr.length)it.push(e((t3?x.cMedRooms:x.cMedOpt)(Object.entries(dn).map(([k,n])=>`${n}× ${name(k)}`).join(", "))));else if(!t3)it.push(e(x.cNoFight));if(dv.length)it.push(`<span class="warn">${e(x.cDev(dv.join(", ")))}</span>`);it.push(`<strong>${e(x.cNoBoss)}</strong>`);
+   h=box(x.cEnter,ul(it)+`<p class="dim">${e(x.cDec(p.c.dec,p.c.quota))}</p>`,btn("out",x.cOut,1))}}
+ else if(f.ph==="meds"){const rk=S.meds.map((m,i)=>({m,v:L.rankMed(m,B,G)})).filter(o=>o.v<=1).map(o=>mn(o.m));h=box(x.cMeds,`<p>${e(x.cMedsT)}</p>`+(rk.length?`<p class="warn">${e(x.cDrop(rk.join(", ")))}</p>`:""),btn("medok",x.cMedOk,1))}
+ else if(f.ph==="close")h=box(x.cClose,`<p>${e(x.cCloseT)}</p>`,btn("closed",x.cClosed,1));
+ const cur=(o=>o.length?p.goals.indexOf(o.sort((a,b)=>b.n/b.of-a.n/a.of)[0]):-1)(p.goals.filter(g=>g.n<g.of)),all=L.core(G),ok=all.length-p.route.length-p.conf.length;
+ h+=`<h2 style="margin:20px 0 6px">${e(x.cLong)}</h2><p class="dim">${e(x.cProg(ok,all.length,f.run))}</p><ul class="goalsl">${p.goals.map((g,i)=>`<li class="${g.n>=g.of?"dn":i===cur?"now":""}"><span>${e(x[g.id])}</span><span>${g.n}/${g.of}</span></li>`).join("")}</ul>${cur<0?`<p>${e(x.cMaint)}</p>`:""}
+ <h2 style="margin:18px 0 6px">${e(x.cKeep)}</h2><ol class="keepl">${p.keep.map(m=>`<li>${e(mn(m))}</li>`).join("")}</ol><p class="dim">${e(x.cLeave)}</p>`;
+ if(p.conf.length)h+=`<p class="warn">${e(x.tConf([...new Set(p.conf.map(k=>name(B[k].t)))].join(", ")))}</p>`;return h}
+function coachDo(a){const f=FS(),snap=JSON.stringify([S.cur.B,S.hand,S.meds,{...f,hist:[]}]),push=()=>{f.hist.push(snap);f.hist=f.hist.slice(-40)};
+ if(a==="undo"){const q=f.hist.pop();if(q){const h=f.hist,y=JSON.parse(q);S.cur.B=y[0];S.hand=y[1];S.meds=y[2];S.farm={...y[3],hist:h}}return render()}
+ if(a==="paste")return $("file").click();
+ if(a==="name")return openCell(planNow.c.next.k);push();
+ if(a==="skip"){S.hand=[];f.ph="act"}else if(a==="ok"){f.ph="act";f.lost=null}
+ else if(a==="done"||a==="deny"){const n=planNow.c.next,yes=a==="done";
+  if(n.a==="reroll"){S.meds=S.meds.filter((_,i)=>i!==n.med);if(yes){S.hand=[];f.ph="start";f.again=1}}
+  else if(n.a==="place"){if(yes){S.cur.B=L.apply(S.cur.B,n.k,n.c);if(n.c.med!==undefined)S.meds=S.meds.filter((_,i)=>i!==n.c.med);else S.hand=S.hand.filter(c=>c!==n.c)}else f.no=[...f.no,L.key(n.k,n.c)]}
+  else if(yes){const c=S.cur.B[n.k];S.cur.B={...S.cur.B,[n.k]:n.a==="up"?{...c,tier:Math.min(4,c.tier+1),med:1}:{...c,lock:1,med:1}};S.meds=S.meds.filter((_,i)=>i!==n.med)}
+  else f.no=[...f.no,n.k+":"+(n.a==="up"?"quipolatl":"juatalotli")]}
+ else if(a==="out"){f.ph="meds";S.hand=[]}else if(a==="medok")f.ph="close";
+ else if(a==="closed"){f.prev=S.cur.B;f.ph="start";f.run++;f.no=[];f.again=0}
+ render()}
+// a new screenshot: compare with what was there when the temple closed
+function coachRead(){const f=FS(),B=S.cur.B;f.hist=[];f.no=[];f.lost=null;if(f.prev&&!f.again){f.lost=CELLS.filter(k=>f.prev[k]&&!FIXED.has(f.prev[k].t)&&!B[k]).map(k=>f.prev[k].t)}f.prev=null;f.again=0;f.ph="check"}
 function medHtml(p){if(!S.meds.length||!p.adv)return"";const x=T[S.lang];return`<h2 style="margin:16px 0 8px">${esc(x.medH)}</h2><ul style="list-style:none;padding:0;margin:0">${S.meds.map((m,i)=>{const a=p.adv[i],c=a.k&&(p.A||S.cur.B)[a.k];
  return`<li><strong style="color:${a.use?"var(--jade)":"var(--dim)"}">${esc(a.use?x.use:x.hold2)}</strong> ${esc(MEDS[m.m])}${m.m==="uromoti"?" ("+esc(name(m.r))+")":""}${a.use&&c&&m.m!=="uromoti"?` → <strong>${esc(name(c.t))}</strong> (M${i+1})`:""}<small class="dim" style="display:block">${esc(x[a.why])}</small></li>`}).join("")}</ul>`}
 function planHtml(p){const li=(m,why)=>{const x=T[S.lang],i=S.hand.indexOf(m.c),pa=m.c.t==="path",d=pa?[0,1,2,3].filter(j=>m.c.o[j]):[];
@@ -362,20 +487,20 @@ function planHtml(p){const li=(m,why)=>{const x=T[S.lang],i=S.hand.indexOf(m.c),
  const sd=p.side.out;if(p.via&&p.via.length&&p.fin)h+=`<p>${esc(L1.via(p.via.map(name).join(", ")))}</p>`;if(p.keep!=null)h+=`<p>${esc(L1.keep(Math.round(p.keep*100)))}</p>`;if(p.moves.length+sd.length)h+=`<ol>${p.moves.map(m=>li(m,L1.onroute)).join("")}${sd.map(m=>li(m,m.fm?L1.farmT:m.w.length?L1.upg([...new Set(m.w)].map(name).join(", ")):m.cv?L1.conv(name(m.cv)):p.keep!=null?L1.decoy:L1.onroom)).join("")}</ol>`;
  if(p.side.left.length)h+=`<p class="dim" style="margin-top:10px">${esc(L1.spare)}: ${p.side.left.map(c=>esc(name(c.t))).join(", ")}</p>`;return h}
 function render(){document.documentElement.lang=S.lang;const set=(i,k)=>$(i).textContent=t(k);
- set("lang","lang");set("vCur","cur");set("vTgt","tgt");set("bg","bg");set("risk","risk");set("farm","farm");$("farm").classList.toggle("hide",S.goal!=="target"||pack(S.tgt.B)===pack(L.farm(S.cur.B)));$("risk").setAttribute("aria-pressed",!!S.risk);$("risk").classList.toggle("hide",S.view!=="cur");set("share","share");set("clear","clear");set("tip","tip");set("drop","drop");set("cal","cal");set("h2","h2");set("h3","h3");set("h4","h4");set("addc","add");set("h5","medH");set("addm","medAdd");set("medhelp","medHelp");set("foot","foot");set("dx","close");
+ set("lang","lang");set("vCur","cur");set("vTgt","tgt");set("bg","bg");set("risk","risk");set("farm","farm");$("farm").classList.toggle("hide",true);$("risk").setAttribute("aria-pressed",!!S.risk);$("risk").classList.toggle("hide",S.view!=="cur");set("share","share");set("clear","clear");set("tip","tip");set("drop","drop");set("cal","cal");set("h2","h2");set("h3","h3");set("h4","h4");set("addc","add");set("h5","medH");set("addm","medAdd");set("medhelp","medHelp");set("foot","foot");set("dx","close");
  $("h1").textContent=t(S.view==="cur"?"h1":"h1t");$("vCur").setAttribute("aria-pressed",S.view==="cur");$("vTgt").setAttribute("aria-pressed",S.view==="tgt");
  const M=S[S.view];$("bg").classList.toggle("hide",!M.img);$("bg").setAttribute("aria-pressed",S.showBg);$("cal").classList.toggle("hide",!M.img||calStep>0);
- $("goals").innerHTML=[["architect","gA"],["atziri","gZ"],["target","gT"]].map(([g,k])=>`<button data-g="${g}" aria-pressed="${S.goal===g}">${esc(t(k)[0])}<span>${esc(t(k)[1])}</span></button>`).join("");
+ $("side").classList.toggle("farm",S.goal==="farm"&&S.view==="cur");$("goals").innerHTML=[["farm","gF"],["architect","gA"],["atziri","gZ"],["target","gT"]].map(([g,k])=>`<button data-g="${g}" aria-pressed="${S.goal===g}">${esc(t(k)[0])}<span>${esc(t(k)[1])}</span></button>`).join("");
  $("hand").innerHTML=S.hand.map((c,i)=>`<li>${c.t==="path"?`<svg class="arms" viewBox="-70 -60 140 120"><title>${esc(t("openings"))}</title>${[[35,-30],[35,30],[-35,30],[-35,-30]].map(([x,y],d)=>`<polygon data-i="${i}" data-d="${d}" points="${dia(x,y,.47)}" fill="${c.o[d]?"#d3ad5c":"#22272b"}"/>`).join("")}</svg>`:""}<select data-i="${i}" aria-label="${esc(t("h3"))} ${i+1}">${["path",...CARD_ROOMS].map(r=>`<option value="${r}"${c.t===r?" selected":""}>${esc(name(r))}</option>`).join("")}</select><button class="x" data-x="${i}" aria-label="${esc(t("close"))}">×</button></li>`).join("");
  $("addc").classList.toggle("hide",S.hand.length>=6);$("addm").classList.toggle("hide",S.meds.length>=6);
  $("meds").innerHTML=S.meds.map((m,i)=>`<li><select data-i="${i}" aria-label="${esc(t("medH"))} ${i+1}">${Object.keys(MEDS).map(k=>`<option value="${k}"${m.m===k?" selected":""}>${esc(MEDS[k]+": "+T[S.lang].medN[k])}</option>`).join("")}</select>${m.m==="uromoti"?`<select data-r="${i}" aria-label="Uromoti">${CARD_ROOMS.filter(k=>k!=="unknown").map(k=>`<option value="${k}"${m.r===k?" selected":""}>${esc(name(k))}</option>`).join("")}</select>`:""}<button class="x" data-x="${i}" aria-label="${esc(t("close"))}">×</button></li>`).join("");
  const s=$("status");s.textContent=status?status.s:"";s.className=status&&status.bad?"bad":"dim";
- const pk=JSON.stringify([S.cur.B,S.goal,S.hand,S.meds,S.goal==="target"&&S.tgt.B]);if(pk!==planKey||planHand!==S.hand){{const f=L.full(S.cur.B,S.goal,S.hand,S.tgt.B,S.meds);planNow=f.p;planNow.adv=f.adv}planKey=pk;planHand=S.hand}const p=planNow;$("out").innerHTML=planHtml(p)+medHtml(p);draw(p);save();return p}
+ const pk=JSON.stringify([S.cur.B,S.goal,S.hand,S.meds,S.goal==="farm"&&[S.farm.ph,S.farm.no,S.farm.run],S.goal==="target"&&S.tgt.B]);if(pk!==planKey||planHand!==S.hand){if(S.goal==="farm")planNow=coachPlan();else{const f=L.full(S.cur.B,S.goal,S.hand,S.tgt.B,S.meds);planNow=f.p;planNow.adv=f.adv}planKey=pk;planHand=S.hand}const p=planNow;$("out").innerHTML=S.goal==="farm"?coachHtml(p):planHtml(p)+medHtml(p);draw(p);save();return p}
 async function load(file){const M=S[S.view];status={s:t("reading")};render();let img;try{img=await createImageBitmap(file)}catch(e){status={s:t("badimg"),bad:1};return render()}
  const c=V.canvas(img.width,img.height);c.getContext("2d").drawImage(img,0,0);if(M.url)URL.revokeObjectURL(M.url);M.url=URL.createObjectURL(file);M.img=c;M.cal={x:0,y:0,s:1};M.B={};await new Promise(r=>setTimeout(r,30));
  const k=await V.calibrate(c);if(!k){status={s:t("fail"),bad:1};M.cal={x:c.width*.2,y:c.height*.75,s:c.width/1300};return render()}apply(M,k)}
-function apply(M,k){M.cal=k;const r=V.read(M.img,k);M.B=r.B;if(M===S.cur)S.hand=r.hand.filter(c=>!FIXED.has(c.t)).map(c=>c.t==="legion"||c.t==="transcendent"?{t:"garrison",y:c.y}:c);
- const u=Object.values(M.B).filter(c=>c.t==="unknown").length;status={s:T[S.lang].read(Object.keys(M.B).length,r.hand.length)+(u?T[S.lang].unk(u):"")};S.showBg=true;render()}
+function apply(M,k){M.cal=k;const r=V.read(M.img,k);M.B=r.B;M.seen=Object.keys(r.B);if(M===S.cur)S.hand=r.hand.filter(c=>!FIXED.has(c.t)).map(c=>c.t==="legion"||c.t==="transcendent"?{t:"garrison",y:c.y}:c);
+ const u=Object.values(M.B).filter(c=>c.t==="unknown").length;status={s:T[S.lang].read(Object.keys(M.B).length,r.hand.length)+(u?T[S.lang].unk(u):"")};S.showBg=true;if(S.goal==="farm"&&M===S.cur)coachRead();render()}
 let editing=null;
 function openCell(k){editing=k;const M=S[S.view],c=M.B[k];$("dh").textContent=t("cell");
  $("dt").innerHTML=c&&c.t!=="path"&&!FIXED.has(c.t)?`<span class="dim">${esc(t("tier"))}</span>`+[1,2,3,4].map(n=>`<button data-t="${n}" aria-pressed="${c.tier===n}">${n}</button>`).join(""):"";
@@ -387,7 +512,8 @@ $("vCur").onclick=()=>{S.view="cur";calStep=0;status=null;render()};$("vTgt").on
 $("farm").onclick=()=>{S.tgt.B=L.farm(S.cur.B);S.tgt.img=null;S.view="cur";render()};
 $("risk").onclick=()=>{S.risk=!S.risk;render()};
 $("bg").onclick=()=>{S.showBg=!S.showBg;render()};
-$("clear").onclick=()=>{const M=S[S.view];M.B={};M.img=null;if(S.view==="cur")S.hand=[];status=null;calStep=0;render()};
+$("clear").onclick=()=>{const M=S[S.view];M.B={};M.img=null;if(S.view==="cur"){S.hand=[];S.farm={ph:"start",run:1,no:[],hist:[]}}status=null;calStep=0;render()};
+$("out").onclick=e=>{const b=e.target.closest("[data-c]");if(b)coachDo(b.dataset.c)};
 $("goals").onclick=e=>{const b=e.target.closest("button");if(b){S.goal=b.dataset.g;render()}};
 $("addm").onclick=()=>{S.meds.push({m:"uromoti",r:"smithy"});render()};
 $("meds").onchange=e=>{const d=e.target.dataset;if(d.r!==undefined)S.meds[+d.r].r=e.target.value;else S.meds[+d.i]={m:e.target.value,r:S.meds[+d.i].r||"smithy"};render()};
