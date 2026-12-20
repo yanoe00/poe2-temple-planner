@@ -34,6 +34,7 @@ svg#board{width:100%;height:auto;max-height:calc(100vh - 150px);display:block;ma
 .arms{width:46px;height:40px;flex:none}.arms polygon{cursor:pointer;stroke:var(--line)}
 .x{padding:7px 10px}
 #plan ol{margin:0;padding-left:26px}#plan li{margin:7px 0}#plan li::marker{color:var(--gold);font-weight:700}
+.mv{display:flex;gap:10px;align-items:center}.mv small{display:block;color:var(--dim);font-size:13.5px;line-height:1.35}.shape{width:50px;height:44px;flex:none}
 #plan p{margin:0 0 10px}#plan ul{margin:10px 0 0;padding-left:20px}
 .warn{color:var(--gold)}
 .hide{display:none!important}
@@ -110,6 +111,7 @@ const T={it:{
  done:"Con queste tessere la strada è completa.",part:(a,b)=>`Dopo queste mosse ${b===1?"manca":"mancano"} ${b} Path. Le caselle tratteggiate sono la strada.`,
  none:n=>`Nessun Path in mano si aggancia alla strada. Ne mancano ${n}.`,
  hold:"Non toccare ancora la chiave: se la colleghi senza raggiungere Atziri, sparisce quando esci.",
+ card:n=>`tessera ${n} dall'alto`,opens:d=>d.length===4?"aperta su tutti i lati":"aperta "+d.map(i=>["in alto a destra","in basso a destra","in basso a sinistra","in alto a sinistra"][i]).join(" e "),
  onroute:"sulla strada",onroom:"di lato",upg:r=>`potenzia o è potenziata da ${r}`,conv:r=>`attenzione, diventa ${r}`,spare:"Tessere da non usare",
  tNo:"Carica o disegna il layout obiettivo nella scheda in alto.",tDone:"Il tuo tempio corrisponde già al layout.",tLeft:n=>`Dopo queste mosse mancano ${n} caselle.`,tNeed:"Ti servono ancora",tConf:n=>`${n} caselle sono occupate da altro. Sono segnate in rosso: aspetta che crollino.`,tNone:"Nessuna tessera in mano serve adesso.",
  copied:"Link copiato.",nocopy:"Copia questo link:",foot:"Strumento non ufficiale, non affiliato a Grinding Gear Games. Le immagini restano nel tuo browser.",openings:"Clicca i lati aperti del Path"
@@ -128,6 +130,7 @@ const T={it:{
  done:"These cards complete the route.",part:(a,b)=>`After these moves you still need ${b} Path${b>1?"s":""}. Dashed tiles show the route.`,
  none:n=>`No Path in hand fits the route. ${n} still needed.`,
  hold:"Don't touch the key yet: if you connect it without reaching Atziri, it disappears when you leave.",
+ card:n=>`card ${n} from the top`,opens:d=>d.length===4?"open on all sides":"open "+d.map(i=>["top right","bottom right","bottom left","top left"][i]).join(" and "),
  onroute:"on the route",onroom:"to the side",upg:r=>`upgrades or is upgraded by ${r}`,conv:r=>`careful, becomes ${r}`,spare:"Cards to leave out",
  tNo:"Load or draw the target layout in the tab above.",tDone:"Your temple already matches the layout.",tLeft:n=>`${n} tile${n===1?"":"s"} left after these moves.`,tNeed:"You still need",tConf:n=>`${n} tiles hold something else. They are marked red: wait for them to collapse.`,tNone:"No card in hand helps right now.",
  copied:"Link copied.",nocopy:"Copy this link:",foot:"Unofficial tool, not affiliated with Grinding Gear Games. Images stay in your browser.",openings:"Click the open sides of the Path"
@@ -189,8 +192,8 @@ V.cell=(src,c,k)=>{const[x,y]=pos(...P(k)),X=c.x+x*c.s,Y=c.y+y*c.s;if(X<20||Y<20
 V.tier=(src,c,x,y)=>{const g=V.lum(V.patch(src,c.x+(x+20)*c.s,c.y+(y+20)*c.s,44*c.s,28*c.s,44,28));let b=[1,.5];for(const n in TPL.tiers||{})for(const q of TPL.tiers[n]){const v=Math.max(...V.map({g,w:44,h:28},{d:V.dec(q),w:32,h:20}));if(v>b[1])b=[+n,v]}return b[0]};
 V.frame=(src,c,y)=>{let hit=0,n=0;for(const[sx,sy]of[[1,1],[1,-1],[-1,1],[-1,-1]])for(const f of[.25,.4,.6,.75]){const ex=75*f*sx,ey=66*(1-f)*sy;let m=0;for(let j=-5;j<=5;j++){const p=V.rgb(src,c,-555+ex*(1+j/55),y+ey*(1+j/55),1.5);m=Math.max(m,p[0]-p[2])}n++;if(m>38)hit++}return hit/n};
 V.hand=(src,c)=>{let best=[];for(let n=1;n<=6;n++){const ys=[...Array(n)].map((_,i)=>-292+(i-(n-1)/2)*144);if(c.x-555*c.s<0)return[];const f=ys.map(y=>V.frame(src,c,y));if(f.every(v=>v>.7))best=ys}
- return best.map(y=>{const[id,v]=V.match(src,c,-555,y);if(v>.74)return{t:id};const o=[[26,-23],[26,23],[-26,23],[-26,-23]].map(([u,w])=>{const p=V.rgb(src,c,-555+u,y+w,6);return p[0]-p[2]>2});
-  const g=V.icon(src,c,-555,y);let mx=0;for(const i of MASK)mx=Math.max(mx,g[i]);return mx>130?{t:"unknown"}:{t:"path",o}})};
+ return best.map(y=>{const[id,v]=V.match(src,c,-555,y);if(v>.74)return{t:id,y};const o=[[26,-23],[26,23],[-26,23],[-26,-23]].map(([u,w])=>{const p=V.rgb(src,c,-555+u,y+w,6);return p[0]-p[2]>2});
+  const g=V.icon(src,c,-555,y);let mx=0;for(const i of MASK)mx=Math.max(mx,g[i]);return mx>130?{t:"unknown",y}:{t:"path",o,y}})};
 V.read=(src,c)=>{const B={};for(const k of CELLS){const r=V.cell(src,c,k);if(r)B[k]=r}return{B,hand:V.hand(src,c)}};
 /* ---------- planner ---------- */
 const L={};
@@ -257,9 +260,10 @@ function armsShape(x,y,o,f){let s=`<rect x="-15" y="-15" width="30" height="30"/
  o.forEach((v,i)=>{if(v)s+=`<rect x="${r[i][0]}" y="${r[i][1]}" width="${r[i][2]}" height="${r[i][3]}"/>`});
  // basis: local x -> UR, local y -> DR
  return`<g transform="matrix(${UX/72*f} ${-UY/72*f} ${UX/72*f} ${UY/72*f} ${x} ${y})">${s}</g>`}
+const shape=o=>`<svg class="shape" viewBox="-76 -66 152 132" aria-hidden="true"><polygon points="${dia(0,0,1)}" fill="#14171a" stroke="#59636b" stroke-width="3"/><g fill="#d3ad5c">${armsShape(0,0,o,1)}</g></svg>`;
 function draw(plan){const M=S[S.view],bg=S.showBg&&M.img;let h="";
  if(bg)h+=`<image href="${M.url}" x="${-M.cal.x/M.cal.s}" y="${-M.cal.y/M.cal.s}" width="${M.img.width/M.cal.s}" height="${M.img.height/M.cal.s}" preserveAspectRatio="none"/>`;
- const mv=new Map(),rt=new Set(),cf=new Set();if(S.view==="cur"&&plan&&!plan.err){plan.moves.forEach((m,i)=>mv.set(m.k,i+1));(plan.side?.out||[]).forEach((m,i)=>mv.set(m.k,plan.moves.length+i+1));plan.route.forEach(k=>rt.add(k));(plan.conf||[]).forEach(k=>cf.add(k))}
+ const mv=new Map(),mc=new Map(),rt=new Set(),cf=new Set();if(S.view==="cur"&&plan&&!plan.err){[...plan.moves,...(plan.side?.out||[])].forEach((m,i)=>{mv.set(m.k,i+1);mc.set(m.k,m.c)});plan.route.forEach(k=>rt.add(k));(plan.conf||[]).forEach(k=>cf.add(k))}
  const sp=(x,y,txt,c)=>bg?"":`<polygon points="${dia(x,y,.84)}" fill="#22272b" stroke="${c}" stroke-width="3"/><text x="${x}" y="${y+7}" text-anchor="middle" fill="${c}" font-size="20" font-weight="700">${txt}</text>`;
  h+=sp(0,0,"IN","#58c9a3")+sp(...pos(10,0),"ATZ","#e0c27a");
  for(const k of CELLS){const[x,y]=pos(...P(k)),c=M.B[k];let g="";
@@ -268,12 +272,16 @@ function draw(plan){const M=S[S.view],bg=S.showBg&&M.img;let h="";
   else if(c&&c.t==="unknown")g+=`<polygon points="${dia(x,y,.8)}" fill="none" stroke="#e0705c" stroke-width="3"/><text x="${x+22}" y="${y-12}" fill="#e0705c" font-size="24" font-weight="700">?</text>`;
   if(cf.has(k))g+=`<polygon points="${dia(x,y,.88)}" fill="none" stroke="#e0705c" stroke-width="4"/>`;
   if(rt.has(k))g+=`<polygon points="${dia(x,y,.78)}" fill="#58c9a322" stroke="#58c9a3" stroke-width="2.5" stroke-dasharray="7 6"/>`;
-  if(mv.has(k))g+=`<polygon points="${dia(x,y,.86)}" fill="#1f4a3e" stroke="#58c9a3" stroke-width="4"/><text x="${x}" y="${y+12}" text-anchor="middle" fill="#fff" font-size="34" font-weight="700">${mv.get(k)}</text>`;
+  if(mv.has(k))g+=`<polygon points="${dia(x,y,.86)}" fill="#1f4a3e" stroke="#58c9a3" stroke-width="4"/>${mc.get(k).t==="path"?`<g fill="#8a7440">${armsShape(x,y,mc.get(k).o,.84)}</g>`:""}<text x="${x}" y="${y+12}" stroke="#0c1f19" stroke-width="5" paint-order="stroke" text-anchor="middle" fill="#fff" font-size="34" font-weight="700">${mv.get(k)}</text>`;
   h+=`<g class="cell" data-k="${k}" style="cursor:pointer"><polygon points="${dia(x,y,.96)}" fill="transparent"/><title>${c?esc(name(c.t)):esc(t("empty"))}</title>${g}</g>`}
+ const cards=bg&&S.view==="cur"&&S.hand.some(c=>c.y!==undefined);
+ if(cards)for(const[k,n]of mv){const c=mc.get(k);if(c.y===undefined)continue;h+=`<polygon points="${dia(-555,c.y,1.06)}" fill="none" stroke="#58c9a3" stroke-width="4"/><circle cx="-505" cy="${c.y-44}" r="24" fill="#1f4a3e" stroke="#58c9a3" stroke-width="4"/><text x="-505" y="${c.y-34}" text-anchor="middle" fill="#fff" font-size="30" font-weight="700">${n}</text>`}
  if(calStep){h=`<image href="${M.url}" width="${M.img.width}" height="${M.img.height}"/>`+calPts.map(p=>`<circle cx="${p[0]}" cy="${p[1]}" r="10" fill="none" stroke="#58c9a3" stroke-width="3"/>`).join("");$("board").setAttribute("viewBox",`0 0 ${M.img.width} ${M.img.height}`)}
- else $("board").setAttribute("viewBox","-285 -840 1265 1085");
+ else $("board").setAttribute("viewBox",cards?"-645 -840 1625 1085":"-285 -840 1265 1085");
  $("board").innerHTML=h}
-function planHtml(p){const li=(m,why)=>`<li><strong>${esc(name(m.c.t))}</strong>${why?" "+esc(why):""}</li>`;
+function planHtml(p){const li=(m,why)=>{const x=T[S.lang],i=S.hand.indexOf(m.c),pa=m.c.t==="path",d=pa?[0,1,2,3].filter(j=>m.c.o[j]):[];
+  const inf=[i>=0?x.card(i+1):"",pa?x.opens(d):"",why||""].filter(Boolean).join(", ");
+  return`<li><div class="mv">${pa?shape(m.c.o):""}<span><strong>${esc(name(m.c.t))}</strong><small>${esc(inf)}</small></span></div></li>`};
  if(p.err)return`<p class="warn">${esc(t(p.err))}</p>`;let h="";
  if(p.copy){if(p.all)return`<p>${esc(t("tDone"))}</p>`;h+=p.moves.length?`<ol>${p.moves.map(m=>li(m)).join("")}</ol>`:`<p>${esc(t("tNone"))}</p>`;h+=`<p style="margin-top:10px">${esc(T[S.lang].tLeft(p.route.length))}</p>`;
   if(p.conf.length)h+=`<p class="warn">${esc(T[S.lang].tConf(p.conf.length))}</p>`;const n=Object.entries(p.need);if(n.length)h+=`<p class="dim">${esc(t("tNeed"))}: ${n.map(([r,c])=>`${c}× ${esc(name(r))}`).join(", ")}</p>`;return h}
@@ -292,7 +300,7 @@ function render(){document.documentElement.lang=S.lang;const set=(i,k)=>$(i).tex
 async function load(file){const M=S[S.view];status={s:t("reading")};render();let img;try{img=await createImageBitmap(file)}catch(e){status={s:t("badimg"),bad:1};return render()}
  const c=V.canvas(img.width,img.height);c.getContext("2d").drawImage(img,0,0);if(M.url)URL.revokeObjectURL(M.url);M.url=URL.createObjectURL(file);M.img=c;M.cal={x:0,y:0,s:1};M.B={};await new Promise(r=>setTimeout(r,30));
  const k=await V.calibrate(c);if(!k){status={s:t("fail"),bad:1};M.cal={x:c.width*.2,y:c.height*.75,s:c.width/1300};return render()}apply(M,k)}
-function apply(M,k){M.cal=k;const r=V.read(M.img,k);M.B=r.B;if(M===S.cur)S.hand=r.hand.filter(c=>!FIXED.has(c.t)).map(c=>c.t==="legion"||c.t==="transcendent"?{t:"garrison"}:c);
+function apply(M,k){M.cal=k;const r=V.read(M.img,k);M.B=r.B;if(M===S.cur)S.hand=r.hand.filter(c=>!FIXED.has(c.t)).map(c=>c.t==="legion"||c.t==="transcendent"?{t:"garrison",y:c.y}:c);
  const u=Object.values(M.B).filter(c=>c.t==="unknown").length;status={s:T[S.lang].read(Object.keys(M.B).length,r.hand.length)+(u?T[S.lang].unk(u):"")};S.showBg=true;render()}
 let editing=null;
 function openCell(k){editing=k;const M=S[S.view],c=M.B[k];$("dh").textContent=t("cell");
@@ -306,7 +314,7 @@ $("bg").onclick=()=>{S.showBg=!S.showBg;render()};
 $("clear").onclick=()=>{const M=S[S.view];M.B={};M.img=null;if(S.view==="cur")S.hand=[];status=null;calStep=0;render()};
 $("goals").onclick=e=>{const b=e.target.closest("button");if(b){S.goal=b.dataset.g;render()}};
 $("addc").onclick=()=>{S.hand.push({t:"path",o:[true,true,true,true]});render()};
-$("hand").onchange=e=>{const i=+e.target.dataset.i,r=e.target.value;S.hand[i]=r==="path"?{t:r,o:[true,true,true,true]}:{t:r};render()};
+$("hand").onchange=e=>{const i=+e.target.dataset.i,r=e.target.value;const y=S.hand[i].y;S.hand[i]=r==="path"?{t:r,o:[true,true,true,true],y}:{t:r,y};render()};
 $("hand").onclick=e=>{const d=e.target.dataset;if(d.x!==undefined)S.hand.splice(+d.x,1);else if(d.d!==undefined){const c=S.hand[+d.i];c.o=c.o.map((v,j)=>j===+d.d?!v:v)}else return;render()};
 $("drop").onclick=()=>$("file").click();$("file").onchange=e=>{if(e.target.files[0])load(e.target.files[0]);e.target.value=""};
 addEventListener("paste",e=>{const f=[...e.clipboardData.items].find(i=>i.type.startsWith("image/"));if(f)load(f.getAsFile())});
