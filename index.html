@@ -14,6 +14,14 @@ h2{font-size:15px;font-weight:600;margin:0 0 10px}
 main{display:grid;grid-template-columns:minmax(0,1fr) 400px;min-height:calc(100vh - 60px)}
 #stage{padding:16px 20px;min-width:0}
 #side{border-left:1px solid var(--line);background:var(--pan)}#side.farm #h4,#side.farm #shot{display:none}
+#modes{display:flex;gap:4px;padding:3px;border:1px solid var(--line);border-radius:8px}#modes button{border:0;background:none;padding:5px 12px;color:var(--dim)}#modes button[aria-pressed=true]{background:#2f363c;color:var(--ink)}
+#side.sim #h4,#side.sim #fixd,#side.sim #mored{display:none}
+.pal{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin:0 0 12px}.pal button{padding:6px 4px;font-size:12.5px;line-height:1.25;text-align:center;border-left:3px solid var(--c,var(--line))}
+@media(min-width:901px){#stage.sim{position:sticky;top:0;align-self:start}}
+.cost{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:0 0 12px}.cost div{background:#14181b;border-radius:6px;padding:10px 12px}.cost b{display:block;font-size:22px;font-weight:600;font-variant-numeric:tabular-nums;line-height:1.2}.cost span{color:var(--dim);font-size:13px}
+.res{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums;font-size:14px;margin:4px 0 14px}.res th{font-weight:400;color:var(--dim);text-align:right;padding:4px 0}.res td{text-align:right;padding:6px 0;border-top:1px solid var(--line)}.res th:first-child,.res td:first-child{text-align:left}
+.set{display:grid;grid-template-columns:1fr 92px;gap:8px 12px;align-items:center;font-size:14px}.set input,.set select{font:inherit;color:var(--ink);background:#262b30;border:1px solid var(--line);border-radius:5px;padding:6px 8px;width:100%}.set select{grid-column:1/-1}
+#out .sec{margin-top:20px}#out .sec h2{margin-bottom:8px}#out .sec details>summary{padding:8px 0}
 #steps{display:flex;gap:6px;list-style:none;margin:0;padding:0;flex-wrap:wrap}#steps li{font-size:13.5px;color:var(--dim);padding:4px 10px;border-radius:999px;border:1px solid transparent}#steps li.now{color:var(--ink);border-color:var(--jade);background:var(--jade-d)}#steps li.dn{color:#6f7774}
 details>summary{cursor:pointer;padding:14px 20px;color:var(--dim);font-size:14px;list-style:none;display:flex;justify-content:space-between}details>summary::after{content:"+";color:var(--dim)}details[open]>summary::after{content:"\2212"}details>summary:hover{color:var(--ink)}
 #side>details{border-bottom:1px solid var(--line)}#side>details>section{border-bottom:0;padding-top:4px}
@@ -51,11 +59,11 @@ dialog::backdrop{background:#000a}
 #pick{display:grid;grid-template-columns:1fr 1fr;gap:6px;max-height:52vh;overflow:auto;margin:12px 0}
 #pick button{text-align:left;padding:6px 10px;font-size:14px}
 footer{padding:14px 20px;color:var(--dim);font-size:13px}
-@media(max-width:900px){main{display:flex;flex-direction:column}#side{display:contents}#side>*{background:var(--pan)}#plan{order:-1}#steps{order:3;flex-basis:100%;justify-content:flex-start}#side{border-left:0;border-top:1px solid var(--line)}#stage{padding:12px}}
+@media(max-width:900px){main{display:flex;flex-direction:column}#side{display:contents}#side>*{background:var(--pan)}#plan{order:-1}#stage.sim{order:-2}#steps{order:3;flex-basis:100%;justify-content:flex-start}#side{border-left:0;border-top:1px solid var(--line)}#stage{padding:12px}}
 </style>
 </head>
 <body>
-<header><h1>Temple Planner</h1><ol id="steps"></ol><button id="lang"></button></header>
+<header><h1>Temple Planner</h1><nav id="modes"><button id="mGuide"></button><button id="mSim"></button></nav><ol id="steps"></ol><button id="lang"></button></header>
 <main>
 <div id="stage">
  <div class="row">
@@ -135,6 +143,18 @@ const T={it:{
  cEnter:"Entra nel tempio",cLeft:t=>`Non hanno posto, lasciale: ${t}.`,cIn:"Entra dal portale.",cLoot:n=>`Pulisci ${n===1?"il Bronzeworks":"i "+n+" Bronzeworks"} di tier III e usa la forgia.`,cMedRooms:t=>`Pulisci anche queste, possono dare medaglioni: ${t}.`,cMedOpt:t=>`Pulisci queste, possono dare medaglioni: ${t}. Il resto saltalo.`,cNoFight:"Non c'è niente da prendere: esci subito.",cDev:t=>`Non usare il macchinario in: ${t}. La stanza sparirebbe.`,cNoBoss:"Non uccidere l'Architetto e non uccidere Atziri.",cDec:(d,q)=>`Hai ${d} esche. Al prossimo crollo ${q===1?"sparirà circa 1 casella":`spariranno circa ${q} caselle`}.`,cOut:"Sono uscito",
  cMeds:"Aggiorna i medaglioni",cMedsT:"Metti qui sotto, in Medaglioni, quelli che hai adesso. Se lo spazio è pieno, segui la lista Cosa tenere.",cDrop:t=>`Puoi lasciare andare: ${t}.`,cMedOk:"Lista aggiornata",cAny:"altre stanze, come esche",
  cClose:"Chiudi il tempio",cCloseT:"Alla Temple Console scegli Close Temple.",cClosed:"Chiuso, prossima run",
+ mG:"Guida",mS:"Simulatore",
+ sDraw:"Disegna il tempio che vuoi",sHow:"Scegli una stanza qui sotto, poi clicca le caselle sulla mappa. Cliccando di nuovo la togli. Parti dall'ingresso IN.",sErase:"Gomma",sFarm:"Farm di Bronzeworks",sMine:"Il mio tempio",sPre:"Parti da",sUndo:"Annulla",
+ sCost:"Costo minimo",sCostT:"Se uscissero sempre le tessere giuste e non crollasse niente.",sTiles:n=>n===1?"tessera":"tessere",sRuns:n=>n===1?"run":"run",sCry:"cristalli",
+ sStuck:n=>`${n===1?"Una casella segnata in rosso non si può":n+" caselle segnate in rosso non si possono"} raggiungere. Una stanza si attacca solo a un Path o a una stanza che potenzia, un Path solo a un altro Path.`,
+ sGo:"Simula",sAgain:"Simula di nuovo",sStop:"Ferma",sBusy:(a,b)=>`Gioco partita ${a} di ${b}…`,sRes:"Costo realistico",
+ sHead:n=>`In genere servono circa ${n} run per completarlo.`,sNo:n=>`In genere dopo ${n} run non è ancora completo.`,sBest:(p,n)=>`Arrivi al ${p}% delle stanze in circa ${n} run.`,sMore:n=>`oltre ${n}`,
+ sT:["Stanze giuste","Run","Cristalli","Mappe","Se va male"],sHold:p=>p>=97?"Una volta completo, resta quasi sempre completo.":`Nel lungo periodo mantieni in media il ${p}% delle stanze: qualcosa crolla sempre e lo rimetti.`,
+ sChart:"Stanze giuste, run dopo run",sBad:"Run, cristalli e mappe sono quelli di una partita tipica. \"Se va male\": una partita su 5 richiede più run di così.",sChartT:"Linea: partita tipica. Fascia: 8 partite su 10.",sUsed:l=>`Medaglioni usati in media: ${l}.`,
+ sNeed:"Tessere che ti servono",sEvery:n=>n<=1.2?"esce quasi a ogni run":`ne esce una ogni ${n} run circa`,
+ sSet:"Impostazioni",sFrom:["Parti da un tempio vuoto","Parti dal mio tempio attuale"],sShare:"Crollo a ogni run (%)",sPer:"Cristalli per mappa",sSlots:"Posti per medaglioni (0 = non pulisci il tempio)",
+ sOdds:n=>n?`Le probabilità delle tessere contano anche ${n} ${n===1?"mano vera tua":"mani vere tue"}.`:"Le probabilità delle tessere sono stimate da poche mani. Ogni mano che confermi nella Guida le rende più precise.",
+ sNote:"Una run costa 6 cristalli e dà 6 tessere. La simulazione gioca come la Guida e conta le stanze, non i tier.",sShot:"Oppure leggi il layout da uno screenshot",
  crash:"Errore durante la lettura. Mandami uno screen di questo messaggio:",
  cLong:"Progresso",gNow:"Adesso",gAll:"Tutti gli obiettivi",here:"QUI",thisC:"QUESTA",fixS:(a,b)=>`Tessere in mano (${a}) e medaglioni (${b})`,moreS:"Altre modalità e opzioni",
  stepsL:["Screenshot","Piazza","Entra","Medaglioni","Chiudi"],legF:"<b>QUI</b> = dove piazzare adesso. Tratteggiate = come sarà il farm. Rosso = stanza al posto sbagliato. Se ho letto male una casella, cliccala.",cProg:(a,b,n)=>`${a} ${a===1?"stanza giusta":"stanze giuste"} su ${b}. Run ${n}.`,cMaint:"Farm completo. Da qui ogni run serve a incassare e a rimpiazzare quello che crolla.",cKeep:"Medaglioni da tenere, in ordine",cLeave:"Da ignorare: Zantipi, Hayoxi, Estazunti.",
@@ -176,6 +196,18 @@ const T={it:{
  cEnter:"Enter the temple",cLeft:t=>`These have no place, leave them: ${t}.`,cIn:"Go in through the portal.",cLoot:n=>`Clear the ${n} tier III Bronzeworks and use the forge.`,cMedRooms:t=>`Clear these too, they can drop medallions: ${t}.`,cMedOpt:t=>`Clear these, they can drop medallions: ${t}. Skip the rest.`,cNoFight:"There is nothing to collect: leave right away.",cDev:t=>`Don't use the device in: ${t}. The room would disappear.`,cNoBoss:"Don't kill the Architect and don't kill Atziri.",cDec:(d,q)=>`You have ${d} decoys. The next collapse removes about ${q} tile${q===1?"":"s"}.`,cOut:"I'm out",
  cMeds:"Update your medallions",cMedsT:"Under Medallions below, enter the ones you have now. If your storage is full, follow the keep list.",cDrop:t=>`You can let go of: ${t}.`,cMedOk:"List updated",cAny:"other rooms, as decoys",
  cClose:"Close the temple",cCloseT:"At the Temple Console choose Close Temple.",cClosed:"Closed, next run",
+ mG:"Guide",mS:"Simulator",
+ sDraw:"Draw the temple you want",sHow:"Choose a room below, then click tiles on the map. Click again to remove it. Start from the entrance, IN.",sErase:"Eraser",sFarm:"Bronzeworks farm",sMine:"My temple",sPre:"Start from",sUndo:"Undo",
+ sCost:"Minimum cost",sCostT:"If you always got the right cards and nothing collapsed.",sTiles:n=>n===1?"card":"cards",sRuns:n=>n===1?"run":"runs",sCry:"crystals",
+ sStuck:n=>`${n===1?"One tile marked red can't":n+" tiles marked red can't"} be reached. A room only attaches to a Path or to a room it upgrades, a Path only to another Path.`,
+ sGo:"Simulate",sAgain:"Simulate again",sStop:"Stop",sBusy:(a,b)=>`Playing game ${a} of ${b}…`,sRes:"Realistic cost",
+ sHead:n=>`It usually takes about ${n} run${n===1?"":"s"} to complete.`,sNo:n=>`It usually isn't complete even after ${n} runs.`,sBest:(p,n)=>`You reach ${p}% of the rooms in about ${n} run${n===1?"":"s"}.`,sMore:n=>`over ${n}`,
+ sT:["Rooms right","Runs","Crystals","Maps","If unlucky"],sHold:p=>p>=97?"Once complete, it almost always stays complete.":`In the long run you keep ${p}% of the rooms on average: something always collapses and you replace it.`,
+ sChart:"Rooms right, run by run",sBad:"Runs, crystals and maps are for a typical game. \"If unlucky\": one game in 5 needs more runs than this.",sChartT:"Line: typical game. Band: 8 games out of 10.",sUsed:l=>`Medallions used on average: ${l}.`,
+ sNeed:"Cards you need",sEvery:n=>n<=1.2?"shows up almost every run":`one shows up about every ${n} runs`,
+ sSet:"Settings",sFrom:["Start from an empty temple","Start from my current temple"],sShare:"Collapse per run (%)",sPer:"Crystals per map",sSlots:"Medallion slots (0 = you don't clear the temple)",
+ sOdds:n=>n?`Card odds also count ${n} real hand${n===1?"":"s"} of yours.`:"Card odds are estimated from few hands. Every hand you confirm in the Guide makes them more accurate.",
+ sNote:"A run costs 6 crystals and gives 6 cards. The simulation plays like the Guide and counts rooms, not tiers.",sShot:"Or read the layout from a screenshot",
  crash:"Error while reading. Send me a screenshot of this message:",
  cLong:"Progress",gNow:"Now",gAll:"All goals",here:"HERE",thisC:"THIS",fixS:(a,b)=>`Cards in hand (${a}) and medallions (${b})`,moreS:"Other modes and options",
  stepsL:["Screenshot","Place","Enter","Medallions","Close"],legF:"<b>HERE</b> = where to place now. Dashed = the finished farm. Red = room in the wrong place. If I misread a tile, click it.",cProg:(a,b,n)=>`${a} of ${b} room${b===1?"":"s"} right. Run ${n}.`,cMaint:"The farm is complete. From here each run collects loot and replaces what collapses.",cKeep:"Medallions to keep, in order",cLeave:"Ignore: Zantipi, Hayoxi, Estazunti.",
@@ -374,7 +406,8 @@ L.apply=(B,k,c)=>{const N=L.put(B,k,c);if(c.t==="path")return N;for(const[n]of n
  for(const s of[k,...nb(k).map(x=>x[0])]){const q=N[s];if(q&&q.t==="smithy"&&(s===k||c.t==="golem")&&nb(s).some(([m])=>N[m]&&N[m].t==="golem"))N[s]={...q,tier:Math.min(3,(s===k?1:q.tier||1)+1)}}return N};
 // tiles of the layout that are right and connected
 L.good=(B,G)=>{const R=L.reach(B);return L.core(G).filter(k=>B[k]&&L.match(G[k],B[k])&&R.has(k))};
-L.value=(B,G,n,lock)=>{const c=L.collapse(B,L.SHARE,n,lock),g=L.good(B,G);let v=0;for(const k of g)v+=L.worth(G[k].t)*(1-(c.risk[k]||0));for(const k of L.core(G))if(B[k]&&!L.match(G[k],B[k]))v+=(c.risk[k]||0)*1.5;
+L.Q=1;
+L.value=(B,G,n,lock)=>{const c=L.collapse(B,L.SHARE,Math.max(8,Math.round(n*L.Q)),lock),g=L.good(B,G);let v=0;for(const k of g)v+=L.worth(G[k].t)*(1-(c.risk[k]||0));for(const k of L.core(G))if(B[k]&&!L.match(G[k],B[k]))v+=(c.risk[k]||0)*1.5;
  for(const k of["1,0","2,0"])v-=(c.risk[k]||0)*3;return{v,risk:c.risk,cnt:c.cnt}};
 L.decoys=(B,G)=>[...L.reach(B)].filter(k=>k!==ENT&&B[k]&&!FIXED.has(B[k].t)&&B[k].t!=="spymaster"&&!(G[k]&&G[k].t!=="path"&&L.match(G[k],B[k]))&&k!=="1,0"&&k!=="2,0");
 L.key=(k,c)=>k+":"+L.sig(c);
@@ -389,7 +422,7 @@ L.spot=(B,c,G,no)=>{const R=L.reach(B),ban=new Set(CELLS.filter(k=>B[k]&&FIXED.h
    // never convert or double-link a layout room by accident
    if(nb(k).some(([n])=>B[n]&&(CONVERT[c.t+">"+B[n].t]||CONVERT[B[n].t+">"+c.t])))continue;
    let s=L.value(L.put(B,k,c),G,40).v;s+=nb(k).filter(([n])=>inG(...P(n))&&!B[n]&&!G[n]).length*(c.t==="path"?.3:-.03);if(nb(k).some(([n])=>G[n]&&G[n].t!=="path"&&!B[n]))s-=.15;if(!o||s>o.s+1e-9)o={k,c,s}}return o};
-L.coach=(B,hand,meds,noList)=>{const no=new Set(noList||[]),G=L.farm(B),out={G,steps:[]};
+L.coach=(B,hand,meds,noList,layout)=>{const no=new Set(noList||[]),G=layout||L.farm(B),out={G,steps:[]};
  const urom=meds.map((m,i)=>m.m==="uromoti"?{t:m.r,med:i}:null).filter(Boolean),idx=m=>meds.findIndex(x=>x.m===m);
  const unk=CELLS.find(k=>B[k]&&B[k].t==="unknown");if(unk)return{...out,next:{a:"name",k:unk}};if(hand.some(c=>c.t==="unknown"))return{...out,next:{a:"namecard",c:hand.find(c=>c.t==="unknown")}};
  const layCards=[...hand,...urom.filter(c=>Object.values(G).some(g=>L.match(g,c)))];let best=null;
@@ -414,11 +447,42 @@ L.rankMed=(m,B,G)=>{if(["zantipi","hayoxi","estazunti"].includes(m.m))return 0;c
 // long-term goals, in order
 L.goals=(B,G)=>{const ok=k=>G[k]&&B[k]&&L.match(G[k],B[k]),row=(id,ks)=>{ks=ks.filter(k=>G[k]);return{id,ks,n:ks.filter(ok).length,of:ks.length}};const gen=L.core(G).find(k=>G[k].t==="generator"),sm=L.core(G).filter(k=>G[k].t==="smithy");
  return[row("g1",["1,1","1,2","1,3","1,4","2,4"]),row("g2",["2,-1","2,-2","2,-3","3,-3"]),row("g3",["1,-1","1,-2","1,-3","1,-4","2,-4"]),row("g4",gen?[gen]:[]),...(G["3,2"]&&G["3,2"].t!=="path"?[row("g5",["3,1","3,2"])]:[]),{id:"g6",ks:sm,n:sm.filter(k=>ok(k)&&B[k].tier>=3).length,of:sm.length}]};
+/* ---------- simulator ---------- */
+// How often each card shows up. Estimated from few real hands; every hand the player confirms is added to it.
+const ODDS={path:7,garrison:4,armoury:3,smithy:3,synthflesh:4,spymaster:2,thaumaturge:1.5,golem:1.5,generator:1,alchemy:2,commander:2,corruption:1,sacrifice:.5,surgeon:1,vault:.5};
+const SHAPES=[[1,1,1,1],[1,0,1,0],[0,1,0,1],[1,1,0,1],[1,1,1,0],[0,1,1,1],[1,0,1,1],[0,1,1,0],[1,1,0,0],[0,0,1,1],[1,0,0,1]];
+const Sim={};
+// what a player builds with cards: reward rooms and bosses are not cards, converted rooms start as a Guardhouse
+Sim.clean=G=>{const o={};for(const k of CELLS)if(G[k]&&!FIXED.has(G[k].t)&&G[k].t!=="unknown")o[k]=G[k];return o};
+Sim.goalTiles=G=>{const r=L.core(G);return r.length?r:CELLS.filter(k=>G[k])};
+// can the layout be placed at all under the game's rules? returns the tiles that cannot
+Sim.stuck=G=>{let B={};const all=[true,true,true,true],todo=new Set(CELLS.filter(k=>G[k]));for(let go=true;go;){go=false;const R=L.reach(B);for(const k of todo){const t=G[k].t==="legion"||G[k].t==="transcendent"?"garrison":G[k].t,c=t==="path"?{t,o:all}:{t};if(L.fits(B,R,k,c)){B={...B,[k]:t==="path"?{t,o:all}:{t:G[k].t,tier:1}};todo.delete(k);go=true;break}}}return[...todo]};
+Sim.need=G=>{const n={};for(const k of CELLS)if(G[k]){const t=G[k].t==="legion"||G[k].t==="transcendent"?"garrison":G[k].t;n[t]=(n[t]||0)+1}return n};
+Sim.game=(G,o,seed)=>{let z=seed*2654435761>>>0;const rnd=()=>{z=z+0x6D2B79F5|0;let q=Math.imul(z^z>>>15,1|z);q=q+Math.imul(q^q>>>7,61|q)^q;return((q^q>>>14)>>>0)/4294967296},W=o.odds,tot=Object.values(W).reduce((a,b)=>a+b),goal=Sim.goalTiles(G);
+ const draw=()=>{let r=rnd()*tot;for(const k in W){r-=W[k];if(r<0)return k==="path"?{t:k,o:SHAPES[Math.floor(rnd()*SHAPES.length)].map(Boolean)}:{t:k}}return{t:"garrison"}};
+ let B={...o.start},meds=[...(o.meds||[])];const share=[],used={};
+ for(let run=0;run<o.runs;run++){let hand=Array.from({length:6},draw);
+  for(let g=0;g<40;g++){const n=L.coach(B,hand,meds,[],G).next;if(n.med!==undefined||n.c&&n.c.med!==undefined){const m=meds[n.med??n.c.med];used[m.m]=(used[m.m]||0)+1}
+   if(n.a==="reroll"){meds.splice(n.med,1);hand=hand.map(draw)}else if(n.a==="up"){B={...B,[n.k]:{...B[n.k],tier:3,med:1}};meds.splice(n.med,1)}else if(n.a==="lock"){B={...B,[n.k]:{...B[n.k],lock:1,med:1}};meds.splice(n.med,1)}
+   else if(n.a==="place"){if(n.c.med!==undefined)meds.splice(n.c.med,1);else hand.splice(hand.indexOf(n.c),1);B=L.apply(B,n.k,n.c)}else break}
+  const R=L.reach(B);share.push(goal.filter(k=>B[k]&&L.match(G[k],B[k])&&R.has(k)).length/goal.length);
+  if(o.slots){for(const k of R)if(B[k]&&L.DROPS.has(B[k].t)&&rnd()<.12){const q=rnd(),m=q<.4?{m:"uromoti",r:draw().t}:q<.65?{m:"quipolatl"}:q<.8?{m:"juatalotli"}:q<.9?{m:"puhuarte"}:null;if(m&&m.r!=="path")meds.push(m)}
+   const v=m=>L.rankMed(m,B,G);meds=meds.filter(m=>v(m)>0).sort((a,b)=>v(b)-v(a)).slice(0,o.slots)}
+  // the temple closes
+  const{R:Q,adj}=L.graph(B),gone=new Uint8Array(Q.length),fix=Q.map(k=>k===ENT||B[k].t==="architect"||!!B[k].lock),cnt=o.share?Math.max(1,Math.round((Q.length-1)*o.share)):0;
+  for(let i=0;i<cnt;i++){const l=L.loose(adj,gone,fix).filter(i=>B[Q[i]].t!=="spymaster");if(!l.length)break;gone[l[Math.floor(rnd()*l.length)]]=1}
+  B={...B};Q.forEach((k,i)=>{if(k===ENT)return;if(gone[i]||B[k].t==="spymaster"&&!(G[k]&&G[k].t==="spymaster"))delete B[k];else if(B[k].lock){B[k]={...B[k]};delete B[k].lock}});
+  const V=L.reach(B);for(const k of CELLS)if(B[k]&&!V.has(k)&&!FIXED.has(B[k].t))delete B[k]}
+ return{share,used}};
+Sim.sum=(gs,o)=>{const q=(a,p)=>a[Math.min(a.length-1,Math.floor(a.length*p))],n=gs.length,hit=s=>{const h=gs.map(g=>{const i=g.share.findIndex(v=>v>=s-1e-9);return i<0?Infinity:i+1}).sort((a,b)=>a-b);return{s,med:q(h,.5),slow:q(h,.8),ok:h.filter(isFinite).length/n}};
+ const curve=[];for(let i=0;i<o.runs;i++){const a=gs.map(g=>g.share[i]).sort((x,y)=>x-y);curve.push([q(a,.1),q(a,.5),q(a,.9)])}
+ const last=gs.map(g=>g.share.slice(-15).reduce((a,b)=>a+b,0)/Math.min(15,g.share.length)).sort((a,b)=>a-b);const used={};for(const g of gs)for(const k in g.used)used[k]=(used[k]||0)+g.used[k]/n;
+ return{n,hits:[.5,.75,.9,1].map(hit),curve,hold:q(last,.5),used}};
 /* ---------- state + ui ---------- */
 const $=i=>document.getElementById(i);
-const S={lang:"it",view:"cur",goal:"farm",farm:{ph:"start",run:1,no:[],hist:[]},cur:{B:{}},tgt:{B:{}},hand:[],meds:[],showBg:true};
-try{const s=JSON.parse(localStorage.tp_state||"null");if(s){S.lang=s.lang;S.goal=s.goal;S.cur.B=s.c;S.tgt.B=s.t;S.hand=s.h;S.meds=s.m||[];if(s.f)S.farm=s.f;else S.goal="farm"}}catch(e){}
-const save=()=>{try{localStorage.tp_state=JSON.stringify({lang:S.lang,goal:S.goal,c:S.cur.B,t:S.tgt.B,h:S.hand,m:S.meds,f:{...S.farm,hist:[]}})}catch(e){}};
+const S={lang:"it",view:"cur",goal:"farm",farm:{ph:"start",run:1,no:[],hist:[]},cur:{B:{}},tgt:{B:{}},sim:{B:{}},brush:"path",so:{from:0,share:12,per:3,slots:6},seen:{n:0,c:{},last:""},hand:[],meds:[],showBg:true};
+try{const s=JSON.parse(localStorage.tp_state||"null");if(s){S.lang=s.lang;S.goal=s.goal;S.cur.B=s.c;S.tgt.B=s.t;S.hand=s.h;S.meds=s.m||[];if(s.f)S.farm=s.f;else S.goal="farm";if(s.s)S.sim.B=s.s;if(s.o)Object.assign(S.so,s.o);if(s.e)S.seen=s.e;if(S.goal==="sim")S.view="sim"}}catch(e){}
+const save=()=>{try{localStorage.tp_state=JSON.stringify({lang:S.lang,goal:S.goal,c:S.cur.B,t:S.tgt.B,h:S.hand,m:S.meds,f:{...S.farm,hist:[]},s:S.sim.B,o:S.so,e:S.seen})}catch(e){}};
 const t=k=>T[S.lang][k],name=id=>id==="path"?t("path"):ROOMS[id][0];
 let lastPh="",planKey="",planNow=null,planHand=null,status=null,calStep=0,calPts=[];
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
@@ -428,9 +492,9 @@ function armsShape(x,y,o,f){let s=`<rect x="-15" y="-15" width="30" height="30"/
  // basis: local x -> UR, local y -> DR
  return`<g transform="matrix(${UX/72*f} ${-UY/72*f} ${UX/72*f} ${UY/72*f} ${x} ${y})">${s}</g>`}
 const shape=o=>`<svg class="shape" viewBox="-76 -66 152 132" aria-hidden="true"><polygon points="${dia(0,0,1)}" fill="#14171a" stroke="#59636b" stroke-width="3"/><g fill="#d3ad5c">${armsShape(0,0,o,1)}</g></svg>`;
-function draw(plan){const M=S[S.view],bg=S.showBg&&M.img;let h="";
+function draw(plan){const M=S[S.view],bg=S.showBg&&M.img&&S.goal!=="sim";let h="";
  if(bg)h+=`<image href="${M.url}" x="${-M.cal.x/M.cal.s}" y="${-M.cal.y/M.cal.s}" width="${M.img.width/M.cal.s}" height="${M.img.height/M.cal.s}" preserveAspectRatio="none"/>`;
- const mv=new Map(),mc=new Map(),rt=new Set(),cf=new Set();if(S.view==="cur"&&plan&&!plan.err){[...plan.moves,...(plan.side?.out||[])].forEach((m,i)=>{mv.set(m.k,i+1);mc.set(m.k,m.c)});plan.route.forEach(k=>rt.add(k));(plan.conf||[]).forEach(k=>cf.add(k))}
+ const mv=new Map(),mc=new Map(),rt=new Set(),cf=new Set();if(S.view==="cur"&&plan&&!plan.err){[...plan.moves,...(plan.side?.out||[])].forEach((m,i)=>{mv.set(m.k,i+1);mc.set(m.k,m.c)});plan.route.forEach(k=>rt.add(k));(plan.conf||[]).forEach(k=>cf.add(k))}if(S.goal==="sim"&&plan)plan.conf.forEach(k=>cf.add(k));
  const sp=(x,y,txt,c)=>bg?"":`<polygon points="${dia(x,y,.84)}" fill="#22272b" stroke="${c}" stroke-width="3"/><text x="${x}" y="${y+7}" text-anchor="middle" fill="${c}" font-size="20" font-weight="700">${txt}</text>`;
  h+=sp(0,0,"IN","#58c9a3")+sp(...pos(10,0),"ATZ","#e0c27a");
  for(const k of CELLS){const[x,y]=pos(...P(k)),c=M.B[k];let g="";
@@ -482,7 +546,7 @@ function coachDo(a){const f=FS(),snap=JSON.stringify([S.cur.B,S.hand,S.meds,{...
  if(a==="undo"){const q=f.hist.pop();if(q){const h=f.hist,y=JSON.parse(q);S.cur.B=y[0];S.hand=y[1];S.meds=y[2];S.farm={...y[3],hist:h}}return render()}
  if(a==="paste")return $("file").click();
  if(a==="name")return openCell(planNow.c.next.k);push();
- if(a==="skip"){S.hand=[];f.ph="act"}else if(a==="ok"){f.ph="act";f.lost=null}
+ if(a==="skip"){S.hand=[];f.ph="act"}else if(a==="ok"){f.ph="act";f.lost=null;const sg=S.hand.map(L.sig).join();if(S.hand.length===6&&sg!==S.seen.last&&S.hand.every(c=>c.t in ODDS)){S.seen.last=sg;S.seen.n++;for(const c of S.hand)S.seen.c[c.t]=(S.seen.c[c.t]||0)+1}}
  else if(a==="done"||a==="deny"){const n=planNow.c.next,yes=a==="done";
   if(n.a==="reroll"){S.meds=S.meds.filter((_,i)=>i!==n.med);if(yes){S.hand=[];f.ph="start";f.again=1}}
   else if(n.a==="place"){if(yes){S.cur.B=L.apply(S.cur.B,n.k,n.c);if(n.c.med!==undefined)S.meds=S.meds.filter((_,i)=>i!==n.c.med);else S.hand=S.hand.filter(c=>c!==n.c)}else f.no=[...f.no,L.key(n.k,n.c)]}
@@ -493,6 +557,40 @@ function coachDo(a){const f=FS(),snap=JSON.stringify([S.cur.B,S.hand,S.meds,{...
  render()}
 // a new screenshot: compare with what was there when the temple closed
 function coachRead(){const f=FS(),B=S.cur.B;f.hist=[];f.no=[];f.lost=null;if(f.prev&&!f.again){f.lost=CELLS.filter(k=>f.prev[k]&&!FIXED.has(f.prev[k].t)&&!B[k]).map(k=>f.prev[k].t)}f.prev=null;f.again=0;f.ph="check"}
+const SRC=document.currentScript.textContent,RUNS=60,GAMES=48;let simJob=null,simRes=null;
+const odds=()=>{const o={...ODDS};for(const k in S.seen.c)if(k in o)o[k]+=S.seen.c[k];return o};
+const simKey=()=>pack(S.sim.B)+"|"+[S.so.from,S.so.share,S.so.slots]+(S.so.from?"|"+pack(S.cur.B):"");
+function simHtml(p){const x=T[S.lang],e=esc,G=p.G,n=Object.keys(G).length,mn=Math.ceil(n/6),nf=v=>v.toLocaleString(S.lang==="it"?"it-CH":"en"),b=(a,txt,main,dis)=>`<button data-s="${a}"${main?' class="main"':""}${dis?" disabled":""}>${e(txt)}</button>`,
+  maps=r=>Math.ceil(r*6/Math.max(.1,S.so.per)),short=r=>name(r).replace(/ \(.*/,"");
+ let h=`<div class="step"><p class="sh">${e(x.sDraw)}</p><p class="dim">${e(x.sHow)}</p><div class="pal">${["path",...CARD_ROOMS.filter(r=>r!=="unknown"),""].map(r=>`<button data-b="${r}" aria-pressed="${S.brush===r}" style="--c:${r?r==="path"?"#6b5a3b":ROOMS[r][2]:"#59636b"}">${e(r?short(r):x.sErase)}</button>`).join("")}</div><div class="row"><span class="dim">${e(x.sPre)}</span>${b("farm",x.sFarm)}${Object.keys(S.cur.B).length?b("mine",x.sMine):""}</div>${n?`<div class="row" style="margin-top:8px">${simUndo.length?b("undo",x.sUndo):""}${b("clear",t("clear"))}${b("share",t("share"))}</div>`:""}</div>`;
+ if(!n)return h;
+ h+=`<div class="sec"><h2>${e(x.sCost)}</h2><div class="cost"><div><b>${n}</b><span>${e(x.sTiles(n))}</span></div><div><b>${mn}</b><span>${e(x.sRuns(mn))}</span></div><div><b>${nf(mn*6)}</b><span>${e(x.sCry)}</span></div></div><p class="dim">${e(x.sCostT)}</p>`;
+ if(p.conf.length)h+=`<p class="warn">${e(x.sStuck(p.conf.length))}</p>`;
+ const ok=simRes&&simRes.key===simKey()?simRes.r:null;
+ h+=simJob?`<div class="bar"><i style="width:${100*simJob.gs.length/GAMES}%"></i></div><div class="row"><span class="dim" role="status">${e(x.sBusy(Math.min(GAMES,simJob.gs.length+1),GAMES))}</span>${b("stop",x.sStop)}</div>`:b("go",ok?x.sAgain:x.sGo,!ok,p.conf.length>0);h+="</div>";
+ if(ok){const full=ok.hits[3],best=[...ok.hits].reverse().find(q=>isFinite(q.med)),c=v=>isFinite(v)?nf(v):x.sMore(RUNS);
+  h+=`<div class="sec"><h2>${e(x.sRes)}</h2><p style="font-size:18px;line-height:1.35">${e(isFinite(full.med)?x.sHead(full.med):x.sNo(RUNS)+(best?" "+x.sBest(best.s*100,best.med):""))}</p>
+  <table class="res"><thead><tr>${x.sT.map(q=>`<th scope="col">${e(q)}</th>`).join("")}</tr></thead><tbody>${ok.hits.map(q=>`<tr><td>${q.s*100}%</td><td>${c(q.med)}</td><td>${isFinite(q.med)?nf(q.med*6):x.sMore(nf(RUNS*6))}</td><td>${isFinite(q.med)?nf(maps(q.med)):"–"}</td><td>${c(q.slow)}</td></tr>`).join("")}</tbody></table><p class="dim">${e(x.sBad)}</p>
+  <h2>${e(x.sChart)}</h2>${simChart(ok.curve)}<p class="dim">${e(x.sChartT)}</p><p>${e(x.sHold(Math.round(ok.hold*100)))}</p>${Object.keys(ok.used).length?`<p class="dim">${e(x.sUsed(Object.entries(ok.used).filter(q=>q[1]>=.5).sort((a,b)=>b[1]-a[1]).map(([k,v])=>`${Math.round(v)}× ${MEDS[k]}`).join(", ")))}</p>`:""}</div>`}
+ const W=odds(),tot=Object.values(W).reduce((a,b)=>a+b),nd=Object.entries(Sim.need(G)).map(([k,v])=>({k,v,ev:tot/(6*W[k])})).sort((a,b)=>b.v*b.ev-a.v*a.ev);
+ h+=`<div class="sec"><h2>${e(x.sNeed)}</h2><ul class="goalsl">${nd.map(q=>`<li><span style="color:var(--ink)">${q.v}× ${e(short(q.k))}</span><span>${e(x.sEvery(q.ev<3?Math.round(q.ev*10)/10:Math.round(q.ev)).replace(".",S.lang==="it"?",":"."))}</span></li>`).join("")}</ul></div>`;
+ return h+`<div class="sec"><details id="simset"${simSet?" open":""}><summary>${e(x.sSet)}</summary><div class="set"><select data-o="from" aria-label="${e(x.sPre)}">${x.sFrom.map((q,i)=>`<option value="${i}"${S.so.from==i?" selected":""}>${e(q)}</option>`).join("")}</select>${[["share",x.sShare,0,60,1],["per",x.sPer,.5,20,.5],["slots",x.sSlots,0,6,1]].map(([k,l,a,z,st])=>`<label for="so_${k}">${e(l)}</label><input id="so_${k}" data-o="${k}" type="number" min="${a}" max="${z}" step="${st}" value="${S.so[k]}">`).join("")}</div><p class="dim" style="margin-top:12px">${e(x.sNote)} ${e(x.sOdds(S.seen.n))}</p></details></div>`}
+function simChart(cv){const w=360,h=150,l=34,b=20,X=i=>l+(w-l-6)*i/(cv.length-1),Y=v=>8+(h-b-8)*(1-v),ln=j=>cv.map((q,i)=>`${X(i).toFixed(1)},${Y(q[j]).toFixed(1)}`);
+ return`<svg viewBox="0 0 ${w} ${h}" style="width:100%;height:auto;display:block;margin:0 0 8px" role="img" aria-label="${esc(t("sChart"))}">${[0,.5,1].map(v=>`<line x1="${l}" x2="${w-6}" y1="${Y(v)}" y2="${Y(v)}" stroke="#343b41"/><text x="${l-6}" y="${Y(v)+4}" text-anchor="end" fill="#9aa19f" font-size="11">${v*100}%</text>`).join("")}<polygon points="${ln(0).join(" ")} ${ln(2).reverse().join(" ")}" fill="#58c9a3" opacity=".18"/><polyline points="${ln(1).join(" ")}" fill="none" stroke="#58c9a3" stroke-width="2.5" stroke-linejoin="round"/>${[1,20,40,60].map(i=>`<text x="${X(i-1)}" y="${h-4}" text-anchor="${i===1?"start":i===60?"end":"middle"}" fill="#9aa19f" font-size="11">${i}</text>`).join("")}</svg>`}
+let simUndo=[],simSet=false;
+function simStop(){if(simJob){simJob.ws.forEach(w=>w.terminate());simJob.off=true;simJob=null}}
+function simStart(){simStop();const G=Sim.clean(S.sim.B),key=simKey(),o={runs:RUNS,odds:odds(),start:S.so.from?JSON.parse(JSON.stringify(S.cur.B)):{},meds:S.so.from?S.meds.filter(m=>m.m!=="unknown"):[],share:S.so.share/100,slots:S.so.slots},job=simJob={gs:[],ws:[],off:false};
+ for(const k in o.start)if(o.start[k].t==="unknown")delete o.start[k];
+ const got=g=>{if(job.off)return;job.gs.push(g);if(job.gs.length>=GAMES){const r=Sim.sum(job.gs,o);simStop();simRes={key,r}}if(S.goal==="sim")render()};
+ // games run in background threads so the page stays usable; without them, one game at a time
+ try{const cut=(a,b)=>SRC.slice(SRC.indexOf(a),SRC.indexOf(b)),code='"use strict";'+cut("const ROO"+"MS={","/* ---------- te"+"xt")+cut("/* ---------- gr"+"id","/* ---------- vis"+"ion")+cut("/* ---------- plan"+"ner","/* ---------- state + "+"ui")+cut("const i"+"ds=",'$("sha'+'re").onclick')+"onmessage=e=>{const[G,o,a]=e.data;L.Q=.08;for(const i of a)postMessage(Sim.game(G,o,i))}";
+  const u=URL.createObjectURL(new Blob([code],{type:"text/javascript"})),n=Math.max(1,Math.min(6,(navigator.hardwareConcurrency||2)-1)),fail=e=>{if(!job.off){simStop();status={s:t("crash")+" "+(e.message||""),bad:1};render()}};
+  for(let w=0;w<n;w++){const k=new Worker(u);k.onmessage=e=>got(e.data);k.onerror=fail;k.postMessage([G,o,Array.from({length:GAMES},(_,i)=>i+1).filter(i=>i%n===w)]);job.ws.push(k)}
+ }catch(e){let i=0;const one=()=>{if(job.off||i>=GAMES)return;const q=L.Q;L.Q=.08;const g=Sim.game(G,o,++i);L.Q=q;got(g);setTimeout(one,15)};setTimeout(one,15)}
+ render()}
+function simSetB(B){simUndo.push(S.sim.B);simUndo=simUndo.slice(-60);simStop();S.sim.B=B;render()}
+function simPaint(k){const B={...S.sim.B},r=S.brush;if(!r||B[k]&&B[k].t===r)delete B[k];else B[k]=r==="path"?{t:r,o:[true,true,true,true]}:{t:r,tier:1};simSetB(B)}
+function simDo(a){if(a==="go")return simStart();if(a==="stop"){simStop();return render()}if(a==="farm")return simSetB(Sim.clean(unpack(FARM)));if(a==="mine")return simSetB(Sim.clean(S.cur.B));if(a==="clear")return simSetB({});if(a==="share")return $("share").click();if(a==="undo"&&simUndo.length){simStop();S.sim.B=simUndo.pop();render()}}
 function medHtml(p){if(!S.meds.length||!p.adv)return"";const x=T[S.lang];return`<h2 style="margin:16px 0 8px">${esc(x.medH)}</h2><ul style="list-style:none;padding:0;margin:0">${S.meds.map((m,i)=>{const a=p.adv[i],c=a.k&&(p.A||S.cur.B)[a.k];
  return`<li><strong style="color:${a.use?"var(--jade)":"var(--dim)"}">${esc(a.use?x.use:x.hold2)}</strong> ${esc(MEDS[m.m])}${m.m==="uromoti"?" ("+esc(name(m.r))+")":""}${a.use&&c&&m.m!=="uromoti"?` → <strong>${esc(name(c.t))}</strong> (M${i+1})`:""}<small class="dim" style="display:block">${esc(x[a.why])}</small></li>`}).join("")}</ul>`}
 function planHtml(p){const li=(m,why)=>{const x=T[S.lang],i=S.hand.indexOf(m.c),pa=m.c.t==="path",d=pa?[0,1,2,3].filter(j=>m.c.o[j]):[];
@@ -514,13 +612,13 @@ function updSteps(){const f=S.farm,fm=S.goal==="farm",ph=f.ph,nx=planNow&&planNo
 function render(){document.documentElement.lang=S.lang;const set=(i,k)=>$(i).textContent=t(k);
  set("lang","lang");set("vCur","cur");set("vTgt","tgt");set("bg","bg");set("risk","risk");set("farm","farm");$("farm").classList.toggle("hide",true);$("risk").setAttribute("aria-pressed",!!S.risk);$("risk").classList.toggle("hide",S.view!=="cur");set("share","share");set("clear","clear");set("tip","tip");set("drop","drop");set("cal","cal");set("h2","h2");set("h3","h3");set("h4","h4");set("addc","add");set("h5","medH");set("addm","medAdd");set("medhelp","medHelp");set("foot","foot");set("dx","close");
  $("h1").textContent=t(S.view==="cur"?"h1":"h1t");$("vCur").setAttribute("aria-pressed",S.view==="cur");$("vTgt").setAttribute("aria-pressed",S.view==="tgt");
- const M=S[S.view];$("bg").classList.toggle("hide",!M.img);$("bg").setAttribute("aria-pressed",S.showBg);
+ const M=S[S.view];$("bg").classList.toggle("hide",!M.img||S.goal==="sim");set("mGuide","mG");set("mSim","mS");$("mGuide").setAttribute("aria-pressed",S.goal!=="sim");$("mSim").setAttribute("aria-pressed",S.goal==="sim");$("side").classList.toggle("sim",S.goal==="sim");$("stage").classList.toggle("sim",S.goal==="sim");if(S.goal==="sim")$("h1").textContent=t("sShot");$("bg").setAttribute("aria-pressed",S.showBg);
  $("side").classList.toggle("farm",S.goal==="farm"&&S.view==="cur");$("goals").innerHTML=[["farm","gF"],["architect","gA"],["atziri","gZ"],["target","gT"]].map(([g,k])=>`<button data-g="${g}" aria-pressed="${S.goal===g}">${esc(t(k)[0])}<span>${esc(t(k)[1])}</span></button>`).join("");
  $("hand").innerHTML=S.hand.map((c,i)=>`<li>${c.t==="path"?`<svg class="arms" viewBox="-70 -60 140 120"><title>${esc(t("openings"))}</title>${[[35,-30],[35,30],[-35,30],[-35,-30]].map(([x,y],d)=>`<polygon data-i="${i}" data-d="${d}" points="${dia(x,y,.47)}" fill="${c.o[d]?"#d3ad5c":"#22272b"}"/>`).join("")}</svg>`:""}<select data-i="${i}" aria-label="${esc(t("h3"))} ${i+1}">${["path",...CARD_ROOMS].map(r=>`<option value="${r}"${c.t===r?" selected":""}>${esc(name(r))}</option>`).join("")}</select><button class="x" data-x="${i}" aria-label="${esc(t("close"))}">×</button></li>`).join("");
  $("addc").classList.toggle("hide",S.hand.length>=6);$("addm").classList.toggle("hide",S.meds.length>=6);
  $("meds").innerHTML=S.meds.map((m,i)=>`<li><select data-i="${i}" aria-label="${esc(t("medH"))} ${i+1}">${Object.keys(MEDS).map(k=>`<option value="${k}"${m.m===k?" selected":""}>${esc(MEDS[k]+": "+T[S.lang].medN[k])}</option>`).join("")}</select>${m.m==="uromoti"?`<select data-r="${i}" aria-label="Uromoti">${CARD_ROOMS.filter(k=>k!=="unknown").map(k=>`<option value="${k}"${m.r===k?" selected":""}>${esc(name(k))}</option>`).join("")}</select>`:""}<button class="x" data-x="${i}" aria-label="${esc(t("close"))}">×</button></li>`).join("");
  const s=$("status"),quiet=S.goal==="farm"&&S.view==="cur"&&!(status&&status.bad);s.textContent=status&&!quiet?status.s:"";$("cal").classList.toggle("hide",quiet||!S[S.view].img||calStep>0);s.className=status&&status.bad?"bad":"dim";
- const pk=JSON.stringify([S.cur.B,S.goal,S.hand,S.meds,S.goal==="farm"&&[S.farm.ph,S.farm.no,S.farm.run],S.goal==="target"&&S.tgt.B]);if(pk!==planKey||planHand!==S.hand){if(S.goal==="farm")planNow=coachPlan();else{const f=L.full(S.cur.B,S.goal,S.hand,S.tgt.B,S.meds);planNow=f.p;planNow.adv=f.adv}planKey=pk;planHand=S.hand}const p=planNow;$("out").innerHTML=S.goal==="farm"?coachHtml(p):planHtml(p)+medHtml(p);updSteps();if(S.goal==="farm"&&S.view==="cur")$("tip").innerHTML=T[S.lang].legF;draw(p);save();return p}
+ const pk=JSON.stringify([S.cur.B,S.goal,S.hand,S.meds,S.goal==="farm"&&[S.farm.ph,S.farm.no,S.farm.run],S.goal==="target"&&S.tgt.B,S.goal==="sim"&&S.sim.B]);if(pk!==planKey||planHand!==S.hand){if(S.goal==="sim"){const G=Sim.clean(S.sim.B);planNow={G,conf:Sim.stuck(G),moves:[],route:[]}}else if(S.goal==="farm")planNow=coachPlan();else{const f=L.full(S.cur.B,S.goal,S.hand,S.tgt.B,S.meds);planNow=f.p;planNow.adv=f.adv}planKey=pk;planHand=S.hand}const p=planNow;$("out").innerHTML=S.goal==="sim"?simHtml(p):S.goal==="farm"?coachHtml(p):planHtml(p)+medHtml(p);updSteps();if(S.goal==="farm"&&S.view==="cur")$("tip").innerHTML=T[S.lang].legF;if(S.goal==="sim")$("tip").textContent="";draw(p);save();return p}
 async function load(file){try{await load0(file)}catch(e){console.error(e);status={s:t("crash")+" "+(e&&e.message||e),bad:1};try{render()}catch(_){$("status").textContent=status.s}}}
 async function load0(file){const M=S[S.view];status={s:t("reading")};render();let img;try{img=await createImageBitmap(file)}catch(e){status={s:t("badimg"),bad:1};return render()}
  const c=V.canvas(img.width,img.height);c.getContext("2d").drawImage(img,0,0);if(M.url)URL.revokeObjectURL(M.url);M.url=URL.createObjectURL(file);M.img=c;M.cal={x:0,y:0,s:1};M.B={};await new Promise(r=>setTimeout(r,30));
@@ -539,7 +637,11 @@ $("farm").onclick=()=>{S.tgt.B=L.farm(S.cur.B);S.tgt.img=null;S.view="cur";rende
 $("risk").onclick=()=>{S.risk=!S.risk;render()};
 $("bg").onclick=()=>{S.showBg=!S.showBg;render()};
 $("clear").onclick=()=>{const M=S[S.view];M.B={};M.img=null;if(S.view==="cur"){S.hand=[];S.farm={ph:"start",run:1,no:[],hist:[]}}status=null;calStep=0;render()};
-$("out").onclick=e=>{const b=e.target.closest("[data-c]");if(b)coachDo(b.dataset.c)};
+$("out").onclick=e=>{const b=e.target.closest("[data-c],[data-s],[data-b]");if(!b)return;const d=b.dataset;if(d.c)coachDo(d.c);else if(d.s)simDo(d.s);else{S.brush=d.b;render()}};
+$("out").onchange=e=>{const k=e.target.dataset.o;if(!k)return;const v=+e.target.value,lim={share:[0,60],per:[.5,20],slots:[0,6],from:[0,1]}[k];S.so[k]=Math.min(lim[1],Math.max(lim[0],isFinite(v)?v:lim[0]));if(k!=="per")simStop();render()};
+$("out").addEventListener("toggle",e=>{if(e.target.id==="simset")simSet=e.target.open},true);
+let lastGoal="farm";$("mSim").onclick=()=>{if(S.goal==="sim")return;lastGoal=S.goal;S.goal="sim";S.view="sim";status=null;calStep=0;render()};
+$("mGuide").onclick=()=>{if(S.goal!=="sim")return;S.goal=lastGoal;S.view="cur";status=null;calStep=0;render()};
 $("goals").onclick=e=>{const b=e.target.closest("button");if(b){S.goal=b.dataset.g;render()}};
 $("addm").onclick=()=>{S.meds.push({m:"uromoti",r:"smithy"});render()};
 $("meds").onchange=e=>{const d=e.target.dataset;if(d.r!==undefined)S.meds[+d.r].r=e.target.value;else S.meds[+d.i]={m:e.target.value,r:S.meds[+d.i].r||"smithy"};render()};
@@ -553,7 +655,7 @@ addEventListener("dragover",e=>{e.preventDefault();$("drop").classList.add("over
 addEventListener("drop",e=>{e.preventDefault();$("drop").classList.remove("over");if(e.dataTransfer.files[0])load(e.dataTransfer.files[0])});
 $("cal").onclick=()=>{calStep=1;calPts=[];status={s:t("c1")};render()};
 $("board").onclick=e=>{if(calStep){const p=new DOMPoint(e.clientX,e.clientY).matrixTransform($("board").getScreenCTM().inverse());calPts.push([p.x,p.y]);if(calStep===1){calStep=2;status={s:t("c2")};return render()}calStep=0;const[a,b]=calPts;const s=((b[0]-a[0])/693.3+(a[1]-b[1])/594)/2;if(s<.2){status={s:t("fail"),bad:1};return render()}return apply(S[S.view],{x:a[0],y:a[1],s})}
- const g=e.target.closest(".cell");if(g)openCell(g.dataset.k)};
+ const g=e.target.closest(".cell");if(g)S.goal==="sim"?simPaint(g.dataset.k):openCell(g.dataset.k)};
 $("pick").onclick=e=>{const b=e.target.closest("button");if(!b)return;const M=S[S.view],r=b.dataset.r,old=M.B[editing];if(!r)delete M.B[editing];else if(r==="path")M.B[editing]={t:"path",o:[true,true,true,true]};else{M.B[editing]={t:r,tier:old&&old.tier||1};if(old&&old.t!==r&&old.t!=="path")learn(M,editing,r)}$("dlg").close();render()};
 $("dt").onclick=e=>{const n=+e.target.dataset.t;if(n){S[S.view].B[editing].tier=n;render();openCell(editing)}};
 $("dx").onclick=()=>$("dlg").close();
@@ -561,8 +663,8 @@ $("dx").onclick=()=>$("dlg").close();
 const ids=Object.keys(ROOMS);
 const pack=B=>CELLS.map((k,i)=>B[k]?i+(B[k].t==="path"?"p"+parseInt(B[k].o.map(Number).join(""),2):"r"+ids.indexOf(B[k].t)+"t"+(B[k].tier||1)):"").filter(Boolean).join("_");
 const unpack=s=>{const B={};for(const x of s.split("_")){let m;if(m=x.match(/^(\d+)p(\d+)$/)){if(CELLS[m[1]])B[CELLS[m[1]]]={t:"path",o:[8,4,2,1].map(b=>!!(+m[2]&b))}}else if(m=x.match(/^(\d+)r(\d+)t([1-4])$/))if(CELLS[m[1]]&&ids[m[2]])B[CELLS[m[1]]]={t:ids[m[2]],tier:+m[3]}}return B};
-$("share").onclick=async()=>{const u=location.href.split("#")[0]+"#l="+pack(S[S.view].B);try{await navigator.clipboard.writeText(u);status={s:t("copied")}}catch(e){status={s:t("nocopy")+" "+u}}render()};
-{const m=location.hash.match(/^#l=([\w]+)$/);if(m){S.tgt.B=unpack(m[1]);S.goal="target";S.view="tgt"}}
+$("share").onclick=async()=>{const u=location.href.split("#")[0]+(S.goal==="sim"?"#s=":"#l=")+pack(S[S.view].B);try{await navigator.clipboard.writeText(u);status={s:t("copied")}}catch(e){status={s:t("nocopy")+" "+u}}render()};
+{const m=location.hash.match(/^#l=([\w]+)$/);if(m){S.tgt.B=unpack(m[1]);S.goal="target";S.view="tgt"}const q=location.hash.match(/^#s=([\w]+)$/);if(q){S.sim.B=unpack(q[1]);S.goal=S.view="sim"}}
 try{render()}catch(e){console.error(e);try{localStorage.removeItem("tp_state")}catch(_){}location.reload()}
 addEventListener("error",e=>{const el=$("status");if(el){el.className="bad";el.textContent=t("crash")+" "+e.message}});
 </script>
